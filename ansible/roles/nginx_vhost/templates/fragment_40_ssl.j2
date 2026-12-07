@@ -2,6 +2,8 @@
     ssl_certificate {{ssl_certificate_server_dir}}/{{ ssl_cert_file }};
     ssl_certificate_key {{ssl_certificate_server_dir}}/{{ ssl_key_file }};
     ssl_protocols {% if nginx_tls_v1_3_enabled | bool %}TLSv1.3{% endif %} {% if nginx_tls_v1_2_enabled | bool %}TLSv1.2{% endif %} {% if nginx_tls_v1_1_enabled | bool %}TLSv1.1{% endif %} {% if nginx_tls_v1_0_enabled | bool %}TLSv1.0{% endif %};
+{% if nginx_tls_ecdh_curve |length > 0 %}    ssl_ecdh_curve {{ nginx_tls_ecdh_curve }};
+{% endif %}
     ssl_ciphers '{{ nginx_tls_ciphers }}';
     ssl_prefer_server_ciphers on;
     ssl_session_timeout 1d;
