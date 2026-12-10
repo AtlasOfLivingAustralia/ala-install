@@ -23,7 +23,7 @@
         </encoder>
     </appender>
 
-{% if deployment_type | default('vm') != 'vm' %}
+{% if deployment_type | default('vm') == 'container' %}
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %5p --- [%15.15t] %-40.40logger{39} : %m%n%wex</pattern>
@@ -49,7 +49,7 @@
 
     <root level="INFO">
         <appender-ref ref="TOMCAT_LOG" />
-{% if deployment_type | default('vm') != 'vm' %}
+{% if deployment_type | default('vm') == 'container' %}
         <appender-ref ref="CONSOLE" />
 {% endif %}
     </root>

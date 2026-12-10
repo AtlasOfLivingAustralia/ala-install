@@ -1,6 +1,6 @@
 <!DOCTYPE log4j:configuration  SYSTEM "log4j.dtd">
 <log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/" debug="false">
-{% if deployment_type | default('vm') != 'vm' %}
+{% if deployment_type | default('vm') == 'container' %}
     <appender name="CONSOLE" class="org.apache.log4j.ConsoleAppender">
         <param name="Target" value="System.out"/>
         <layout class="org.apache.log4j.PatternLayout">
@@ -84,7 +84,7 @@
     </category>
     <root>
         <priority value ="WARN" />
-{% if deployment_type | default('vm') != 'vm' %}
+{% if deployment_type | default('vm') == 'container' %}
         <appender-ref ref="CONSOLE"/>
 {% endif %}
         <appender-ref ref="FILE"/>
