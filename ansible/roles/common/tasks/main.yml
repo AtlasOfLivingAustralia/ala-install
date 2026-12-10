@@ -35,7 +35,7 @@
   apt: update_cache=yes
   when:
     - ansible_os_family == "Debian"
-    - deployment_type == 'vm' or deployment_type is undefined
+    - (deployment_type | default('vm')) != 'container'
   tags:
     - common
     - apt_update
@@ -51,7 +51,7 @@
   file:
     path: "{{ data_dir }}"
     state: directory
-  when: deployment_type == 'vm' or deployment_type is undefined
+  when: (deployment_type | default('vm')) != 'container'
   tags:
     - common
 
@@ -59,7 +59,7 @@
   copy:
     src: data-gitignore
     dest: "{{ data_dir }}/.gitignore"
-  when: deployment_type == 'vm' or deployment_type is undefined
+  when: (deployment_type | default('vm')) != 'container'
   tags:
     - common
     - gitignore
