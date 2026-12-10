@@ -37,7 +37,11 @@
         <AsyncLogger name="org.apereo.inspektr.audit.support.Slf4jLoggingAuditTrailManager" level="info"/>
         <Root level="warn">
             <AppenderRef ref="cas-management"/>
+{% if deployment_type | default('vm') == 'container' %}
+            <AppenderRef ref="console"/>
+{% else %}
             <!-- <AppenderRef ref="console"/> -->
+{% endif %}
         </Root>
     </Loggers>
 </Configuration>
