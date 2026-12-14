@@ -92,18 +92,18 @@
   notify:
     - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
   # Copy the keyfile for authentication
 - name: copy security key file to nodes
   copy: src={{ profiles_local_authentication_keyFile }} dest=/etc/mongodb-keyFile mode=0400
   tags: mongodb-org
-  when:  mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 # changes access right of the key file for mongo,
 - name: change access right of key file
   file: path=/etc/mongodb-keyFile state=file owner=mongodb group=mongodb mode=0400
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Enable security
   blockinfile:
@@ -117,7 +117,7 @@
   notify:
     - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Stop mongo Service
   service:
@@ -293,7 +293,7 @@
   notify:
     - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Stop mongod db server
   service:
@@ -310,12 +310,12 @@
   template:
     src: initRS.j2
     dest: ./initRS.j2
-  when: mongo_cluster_enabled and is_primary
+  when: mongo_cluster_enabled | bool and is_primary | bool
 
 ## Initialize the replica set
 - name: Initialize the replica set in primary node
   command: mongosh --host "{{ internal_primary_hostname }}" --authenticationDatabase "{{ mongodb_root_database | default('admin') }}" -u "{{ mongodb_root_username }}" -p "{{ mongodb_root_password }}" "{{ mongodb_root_database | default('admin') }}" initRS.j2
-  when: mongo_cluster_enabled and is_primary
+  when: mongo_cluster_enabled | bool and is_primary | bool
 
 - name: Stop mongod db server
   service:

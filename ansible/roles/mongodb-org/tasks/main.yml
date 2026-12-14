@@ -167,4 +167,4 @@
   tags:
     mongodb-org
     mongodb-org-restart
-  when: not mongo_cluster_enabled
+  when: not mongo_cluster_enabled | bool

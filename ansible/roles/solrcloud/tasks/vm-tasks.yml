@@ -80,7 +80,7 @@
     - jts-io-common-1.16.1.jar
   tags:
     - solrcloud
-  when: jts_use_1_16
+  when: jts_use_1_16 | bool
 
 - name: Add JTS 1.13
   copy: src=libs/{{item}} dest=/opt/solr/server/lib/ext
@@ -88,7 +88,7 @@
     - jts-1.13.jar
   tags:
     - solrcloud
-  when: jts_use_1_13
+  when: jts_use_1_13 | bool
 
 - name: Add JTS 1.18.1
   copy: src=libs/{{item}} dest=/opt/solr/server/lib/ext
@@ -97,7 +97,7 @@
     - jts-io-common-1.18.1.jar
   tags:
     - solrcloud
-  when: jts_use_1_18
+  when: jts_use_1_18 | bool
 
 - name: add common tomcat jars (for SOLR logging and JTS)
   copy: src=solr/solr.xml dest=/data/solr

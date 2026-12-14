@@ -24,7 +24,7 @@
   tags:
     - hosts
   when:
-    - use_reporting_server and is_primary
+    - use_reporting_server and is_primary | bool
 
 - name: "Create system user for ecodata"
   user:
@@ -206,7 +206,7 @@
     - copyProdData.sh
   tags:
     - cron
-  when: scheduled_production_data_copy
+  when: scheduled_production_data_copy | bool
 
 - name: Copy scripts that copy and restore production data (not for use on production hosts)
   template:
@@ -220,7 +220,7 @@
       - copyProdDocuments.sh
   tags:
     - cron
-  when: scheduled_production_data_load or scheduled_production_documents_copy
+  when: scheduled_production_data_load | bool or scheduled_production_documents_copy | bool
 
 
 - name: set data ownership
@@ -431,43 +431,43 @@
     create: yes
   tags:
     - cron
-  when: scheduled_database_backup or scheduled_production_data_copy or scheduled_downloads
+  when: scheduled_database_backup | bool or scheduled_production_data_copy | bool or scheduled_downloads | bool
 
 - name: Schedule cron job to backup ecodata
   cron: minute=13 hour=4 name="Backup ecodata database" job="{{data_dir}}/ecodata/scripts/backup-ecodata.sh >/dev/null 2>&1" user=root state=present
   tags:
     - cron
-  when: scheduled_database_backup
+  when: scheduled_database_backup | bool
 
 - name: install cron job for indexing elastic search
   cron: minute=0 hour=7 weekday=0 name="Elastic search indexing" job="{{data_dir}}/ecodata/scripts/reIndexAll.sh >/dev/null 2>&1" user=root state=present
   tags:
     - cron
-  when: scheduled_re_index
+  when: scheduled_re_index | bool
 
 - name: Schedule cron job to load production data into the staging server
   cron: minute=1 hour=6 weekday=0 name="Load production data" job="{{data_dir}}/ecodata/scripts/syncProdData.sh >/dev/null 2>&1" user=root state=present
   tags:
     - cron
-  when: scheduled_production_data_load
+  when: scheduled_production_data_load | bool
 
 - name: Schedule cron job to copy data from the production server
   cron: minute=1 hour=5 name="Copy data from the production server" job="{{data_dir}}/ecodata/scripts/copyProdData.sh >/dev/null 2>&1" user="{{ecodata_backup_user}}" state=present
   tags:
     - cron
-  when: scheduled_production_data_copy
+  when: scheduled_production_data_copy | bool
 
 - name: Schedule cron job to copy documents from the production server
   cron: minute=14 name="Copy documents from the production server" job="{{data_dir}}/ecodata/scripts/copyProdDocuments.sh >/dev/null 2>&1" user=root state=present
   tags:
     - cron
-  when: scheduled_production_documents_copy
+  when: scheduled_production_documents_copy | bool
 
 - name: Schedule cron job to automate MERIT downloads
   cron: minute=30 hour=11 weekday=0 name="Scheduled MERIT downloads" job="{{data_dir}}/ecodata/scripts/scheduledDAWEDownloads.sh >/dev/null 2>&1" user="{{ecodata_backup_user}}" state=present
   tags:
     - cron
-  when: scheduled_downloads
+  when: scheduled_downloads | bool
 
 - name: Prevent ecodatabackup from futher changes to cron from ecodatabackup
   lineinfile:
@@ -476,7 +476,7 @@
     state: absent
   tags:
     - cron
-  when: scheduled_database_backup or scheduled_production_data_copy or scheduled_downloads
+  when: scheduled_database_backup | bool or scheduled_production_data_copy | bool or scheduled_downloads | bool
 
 # Mongo users and database
 - name: Create the ecodata database and user
@@ -524,18 +524,18 @@
   notify:
   - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
   # Copy the keyfile for authentication
 - name: copy security key file to nodes
   copy: src={{ ecodata_local_authentication_keyFile }} dest=/etc/mongodb-keyFile mode=0400
   tags: mongodb-org
-  when:  mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 # changes access right of the key file for mongo,
 - name: change access right of key file
   file: path=/etc/mongodb-keyFile state=file owner=mongodb group=mongodb mode=0400
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Enable security
   blockinfile:
@@ -549,7 +549,7 @@
   notify:
     - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Stop mongo Service
   service:
@@ -569,7 +569,7 @@
   notify:
     - restart mongod
   tags: mongodb-org
-  when: mongo_cluster_enabled
+  when: mongo_cluster_enabled | bool
 
 - name: Stop mongod db server
   service:
@@ -586,12 +586,12 @@
   template:
     src: initRS.j2
     dest: ./initRS.j2
-  when: mongo_cluster_enabled and is_primary
+  when: mongo_cluster_enabled | bool and is_primary | bool
 
 ## Initialize the replica set
 - name: Initialize the replica set in primary node
   command: mongosh --host "{{ internal_primary_hostname }}" --authenticationDatabase "{{ mongodb_root_database | default('admin') }}" -u "{{ mongodb_root_username }}" -p "{{ mongodb_root_password }}" "{{ mongodb_root_database | default('admin') }}" initRS.j2
-  when: mongo_cluster_enabled and is_primary
+  when: mongo_cluster_enabled | bool and is_primary | bool
 
 - name: Stop mongod db server
   service:

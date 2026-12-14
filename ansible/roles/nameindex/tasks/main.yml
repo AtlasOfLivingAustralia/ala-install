@@ -153,7 +153,8 @@
 
 ## Lucene 4 to 5 conversion
 - name: check whether lucene 4 to 5 conversion is required
-  set_fact: lucene4to5convert={{ lucene4to5convert | default(false) }}
+  set_fact:
+    lucene4to5convert: "{{ lucene4to5convert | default(false) | bool }}"
   tags:
     - "nameindex"
     - "nameindex-swap"
@@ -167,7 +168,8 @@
     - "nameindex-swap"
 
 - name: trigger restart of tomcat if enabled
-  set_fact: tomcat_restart_required=true
+  set_fact:
+    tomcat_restart_required: true
   notify:
     - restart tomcat
   when: tomcat is defined

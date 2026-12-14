@@ -77,7 +77,7 @@
   lineinfile: dest="/var/lib/pgsql/9.3/data/pg_hba.conf" backrefs="yes" regexp="host    all             all             127.0.0.1/32            ident" line="host    all             all             127.0.0.1/32            md5"
   when:
     - ansible_os_family == "RedHat"
-    - not is_vagrant
+    - not is_vagrant | bool
   notify: restart postgresql
   tags: postgresql
 

@@ -56,13 +56,13 @@
   when: mysql_installed.changed
 
 - name: delete anonymous MySQL user for the host
-  mysql_user: user="" host="{{ansible_hostname}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: name="" host="{{ansible_hostname}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql
   when: mysql_installed.changed
 
 - name: delete anyonmous MySQL user for localhost
-  mysql_user: user="" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: name="" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql
   when: mysql_installed.changed

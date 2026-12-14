@@ -44,6 +44,6 @@
         interval: "3m"
         conditions:
           - "[CONNECTED] == true"
-  when: use_gatus is defined and use_gatus
+  when: use_gatus | default(false) | bool
   tags:
     - gatus

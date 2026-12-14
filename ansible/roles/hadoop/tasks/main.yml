@@ -233,7 +233,7 @@
     group: "{{ hadoop.user }}"
     create: yes
   become: true
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 # Environment setup.
@@ -262,7 +262,7 @@
     chdir: "{{ hadoop_install_dir }}"
   become: yes
   become_user: "{{ hadoop.user }}"
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 - name: run on master
@@ -271,5 +271,5 @@
     chdir: "{{ hadoop_install_dir }}"
   become_user: "{{ hadoop.user }}"
   become: yes
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"

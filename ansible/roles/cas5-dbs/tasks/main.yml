@@ -258,4 +258,4 @@
     - mongodb-users
     - cas-dbs
   run_once: true
-  when: cas_add_mongo_users is defined and cas_add_mongo_users
+  when: cas_add_mongo_users is defined and cas_add_mongo_users | bool

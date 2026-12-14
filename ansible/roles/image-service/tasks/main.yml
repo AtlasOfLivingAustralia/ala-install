@@ -164,7 +164,7 @@
 
 - name: install openjfx (Debian)
   apt: pkg=openjfx state=latest update_cache=yes
-  when: ansible_os_family == "Debian" and use_openjdk8
+  when: ansible_os_family == "Debian" and use_openjdk8 | bool
   notify:
      - restart image-service
   tags:

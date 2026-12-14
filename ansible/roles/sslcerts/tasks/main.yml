@@ -23,7 +23,8 @@
     - sslcerts
 
 - name: check whether copying HTTPS certificates from local is required
-  set_fact: copy_https_certs_from_local={{ copy_https_certs_from_local | default(false) }}
+  set_fact:
+    copy_https_certs_from_local: "{{ copy_https_certs_from_local | default(false) | bool }}"
   tags:
     - apache
 

@@ -52,7 +52,8 @@
 #    - nginx_vhost
 
 - name: set vhost_required
-  set_fact: vhost_required=true
+  set_fact:
+    vhost_required: true
   tags:
     - nginx_vhost
 
@@ -60,12 +61,14 @@
 #  debug: msg="Virtual Host required for hostname {{hostname}}? {{vhost_required}}"
 
 - name: check whether HTTPS is required
-  set_fact: ssl={{ ssl | default(false) }}
+  set_fact:
+    ssl: "{{ ssl | default(false) | bool }}"
   tags:
     - nginx_vhost
 
 - name: check whether we are rewriting HTTP to HTTPS
-  set_fact: force_https={{ force_https | default(false) }}
+  set_fact:
+    force_https: "{{ force_https | default(false) | bool }}"
   tags:
     - nginx_vhost
 
@@ -94,7 +97,8 @@
     - nginx_vhost
 
 - name: check whether copying HTTPS certificates from local is required
-  set_fact: copy_https_certs_from_local={{ copy_https_certs_from_local | default(false) }}
+  set_fact:
+    copy_https_certs_from_local: "{{ copy_https_certs_from_local | default(false) | bool }}"
   tags:
     - nginx_vhost
 
@@ -163,7 +167,7 @@
     dest: "{{ hostvars[groups['gatus'][0]]['gatus_config_dir'] | default(gatus_config_dir) }}/{{ appname }}-http.yaml"
   delegate_to: "{{ (groups['gatus'] | default([]))[0] | default(inventory_hostname) }}"
   when:
-    - use_gatus is defined and use_gatus
+    - use_gatus | default(false) | bool
     - groups['gatus'] is defined and groups['gatus'] | length > 0
   tags:
     - nginx_vhost
@@ -171,7 +175,7 @@
 
 - name: install libnginx-mod-http-auth-pam
   apt: name="libnginx-mod-http-auth-pam" state=present
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -183,7 +187,7 @@
     dest: "/etc/nginx/modules-enabled/50-mod-http-auth-pam.conf"
     mode: "{{nginx_config_file_mode}}"
     state: link
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -191,13 +195,13 @@
 
 - name: pam authentication - shadow
   command: usermod -a -G shadow www-data
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   tags:
     - nginx_vhost
 
 - name: pam authentication - pam.d
   copy: src="files/pam-nginx" dest="/etc/pam.d/nginx" owner="root" group="root" mode={{nginx_config_file_mode}}
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -583,7 +587,8 @@
     - nginx_vhost
 
 - name: check whether we need a default vhost for Amazon load balancer health checks
-  set_fact: aws_elb_healthcheck_default={{ aws_elb_healthcheck_default | default(false) }}
+  set_fact:
+    aws_elb_healthcheck_default: "{{ aws_elb_healthcheck_default | default(false) | bool }}"
   tags:
     - nginx_vhost
 
