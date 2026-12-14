@@ -107,17 +107,55 @@
   tags:
     - setfacts
 
-- name: set ubuntu-20.04 variables - overrides
+# What changes from one Ubuntu release to the next. A host gets every entry up
+# to its own release, merged in order, so a release that is not listed (a new
+# one, or an interim one such as 25.10) inherits the last one before it, and
+# supporting a new release means adding an entry with only what changes.
+# The values are defaults: tomcat, pg_version, mongodb_version and the postgis
+# versions set in the inventory still win. The table lives here, not in the
+# role defaults, because many roles include this file without the common role.
+- name: merge the Ubuntu release defaults up to this host's release
   set_fact:
-    tomcat: "{{ tomcat | default('tomcat9') }}"
-    tomcat_user: "{{ tomcat_user | default('tomcat') }}"
-#    use_openjdk8: "{{ use_openjdk8 | default('True') }}"
-#    use_openjdk11: "{{ use_openjdk11 | default('False') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "20.04"
+    ubuntu_release: >-
+      {{ ubuntu_release_defaults | dict2items
+         | selectattr('key', 'version', ansible_distribution_version, '<=')
+         | sort(attribute='key') | map(attribute='value') | list | combine }}
+  vars:
+    ubuntu_release_defaults:
+      "20.04":
+        tomcat: tomcat9
+        mysql: mysql-server-8.0
+        mongodb_version: 5.0
+        pg_version: "10"
+        postgis_version: "2.5"
+        postgis_version_folder: "2.5"
+        postgis_scripts_version: "2.5"
+      "22.04":
+        mongodb_version: 8.0
+        pg_version: "14"
+        postgis_version: "3"
+        postgis_version_folder: "3"
+        postgis_scripts_version: "3.6"
+      "24.04":
+        tomcat: tomcat10
+        pg_version: "16"
+      "26.04":
+        # MySQL 8.4, only as the mysql-server metapackage
+        mysql: mysql-server
+        pg_version: "18"
+  when: ansible_distribution == "Ubuntu" and ansible_distribution_version is version("20.04", ">=")
   tags:
   - setfacts
 
-- name: set ubuntu-20.04 variables
+- name: set ubuntu-20.04+ variables - overrides
+  set_fact:
+    tomcat: "{{ tomcat | default(ubuntu_release.tomcat) }}"
+    tomcat_user: "{{ tomcat_user | default('tomcat') }}"
+  when: ansible_distribution == "Ubuntu" and ansible_distribution_version is version("20.04", ">=")
+  tags:
+  - setfacts
+
+- name: set ubuntu-20.04+ variables
   set_fact:
     libtcnative: "libtcnative-1"
     tomcat_package: "{{ tomcat }}"
@@ -129,96 +167,19 @@
     nginx: "nginx"
     postfix: "postfix"
     mysql_service: "mysql"
-    mysql: "mysql-server-8.0"
-    cassandra_yaml: "/etc/cassandra/cassandra.yaml"
-    cassandra_user: "cassandra"
-    python_software_properties: "python3-software-properties"
-    tomcat_dir: "/var/lib/{{ tomcat }}"
-    tomcat_webapps: "/var/lib/{{ tomcat }}/webapps/"
-    mongodb_version: "{{ mongodb_version | default(5.0) | float }}"
-    pg_version: "{{ pg_version | default('10') }}"
-    postgis_version: "{{ postgis_version | default('2.5') }}"
-    postgis_version_folder: "{{ postgis_version_folder | default('2.5') }}"
-    postgis_scripts_version: "{{ postgis_scripts_version | default('2.5') }}"
-# openjdk-8 will be removed at some point from Ubuntu-18.04, so we will need to switch to Zulu-8 or similar at that point
-#    use_openjdk8: true
-#    use_zulu8: False
-    psycopg2_package: "python3-psycopg2"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "20.04"
-  tags:
-    - setfacts
-
-- name: set ubuntu-22.04 variables - overrides
-  set_fact:
-    tomcat: "{{ tomcat | default('tomcat9') }}"
-    tomcat_user: "{{ tomcat_user | default('tomcat') }}"
-#    use_openjdk8: "{{ use_openjdk8 | default('True') }}"
-#    use_openjdk11: "{{ use_openjdk11 | default('False') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "22.04"
-  tags:
-  - setfacts
-
-- name: set ubuntu-22.04 variables
-  set_fact:
-    libtcnative: "libtcnative-1"
-    tomcat_package: "{{ tomcat }}"
-    tomcat_user: "{{ tomcat_user }}"
-    tomcat_conf: "/etc/default/{{ tomcat }}"
-    tomcat_conf_dir: "/etc/{{ tomcat }}"
-    tomcat_log_dir: "/var/log/{{ tomcat }}"
-    apache: "apache2"
-    nginx: "nginx"
-    postfix: "postfix"
-    mysql_service: "mysql"
-    mysql: "mysql-server-8.0"
+    mysql: "{{ ubuntu_release.mysql }}"
     cassandra_yaml: "/etc/cassandra/cassandra.yaml"
     cassandra_user: "cassandra"
     python_software_properties: "python3-software-properties"
     tomcat_dir: "/var/lib/{{ tomcat }}"
     tomcat_webapps: "/var/lib/{{ tomcat }}/webapps/"
     psycopg2_package: "python3-psycopg2"
-    mongodb_version: "{{ mongodb_version | default(8.0) | float }}"
-    pg_version: "{{ pg_version | default('14') }}"
-    postgis_version: "{{ postgis_version | default('3') }}"
-    postgis_version_folder: "{{ postgis_version_folder | default('3') }}"
-    postgis_scripts_version: "{{ postgis_scripts_version | default('3.6') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "22.04"
-  tags:
-    - setfacts
-
-- name: set ubuntu-24.04+ variables - overrides
-  set_fact:
-    tomcat: "{{ tomcat | default('tomcat10') }}"
-    tomcat_user: "{{ tomcat_user | default('tomcat') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("24.04", ">=")
-  tags:
-  - setfacts
-
-- name: set ubuntu-24.04+ variables
-  set_fact:
-    libtcnative: "libtcnative-1"
-    tomcat_package: "{{ tomcat }}"
-    tomcat_user: "{{ tomcat_user }}"
-    tomcat_conf: "/etc/default/{{ tomcat }}"
-    tomcat_conf_dir: "/etc/{{ tomcat }}"
-    tomcat_log_dir: "/var/log/{{ tomcat }}"
-    apache: "apache2"
-    nginx: "nginx"
-    postfix: "postfix"
-    mysql_service: "mysql"
-    mysql: "{{ 'mysql-server' if ansible_distribution_version is version('26.04', '>=') else 'mysql-server-8.0' }}"
-    cassandra_yaml: "/etc/cassandra/cassandra.yaml"
-    cassandra_user: "cassandra"
-    python_software_properties: "python3-software-properties"
-    tomcat_dir: "/var/lib/{{ tomcat }}"
-    tomcat_webapps: "/var/lib/{{ tomcat }}/webapps/"
-    psycopg2_package: "python3-psycopg2"
-    mongodb_version: "{{ mongodb_version | default(8.0) | float }}"
-    pg_version: "{{ pg_version | default('18' if ansible_distribution_version is version('26.04', '>=') else '16') }}"
-    postgis_version: "{{ postgis_version | default('3') }}"
-    postgis_version_folder: "{{ postgis_version_folder | default('3') }}"
-    postgis_scripts_version: "{{ postgis_scripts_version | default('3.6') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("24.04", ">=")
+    mongodb_version: "{{ mongodb_version | default(ubuntu_release.mongodb_version) | float }}"
+    pg_version: "{{ pg_version | default(ubuntu_release.pg_version) }}"
+    postgis_version: "{{ postgis_version | default(ubuntu_release.postgis_version) }}"
+    postgis_version_folder: "{{ postgis_version_folder | default(ubuntu_release.postgis_version_folder) }}"
+    postgis_scripts_version: "{{ postgis_scripts_version | default(ubuntu_release.postgis_scripts_version) }}"
+  when: ansible_distribution == "Ubuntu" and ansible_distribution_version is version("20.04", ">=")
   tags:
     - setfacts
 
