@@ -186,15 +186,15 @@
   tags:
     - setfacts
 
-- name: set ubuntu-24.04 variables - overrides
+- name: set ubuntu-24.04+ variables - overrides
   set_fact:
     tomcat: "{{ tomcat | default('tomcat10') }}"
     tomcat_user: "{{ tomcat_user | default('tomcat') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "24.04"
+  when: ansible_os_family == "Debian" and ansible_distribution_version is version("24.04", ">=")
   tags:
   - setfacts
 
-- name: set ubuntu-24.04 variables
+- name: set ubuntu-24.04+ variables
   set_fact:
     libtcnative: "libtcnative-1"
     tomcat_package: "{{ tomcat }}"
@@ -206,7 +206,7 @@
     nginx: "nginx"
     postfix: "postfix"
     mysql_service: "mysql"
-    mysql: "mysql-server-8.0"
+    mysql: "{{ 'mysql-server' if ansible_distribution_version is version('26.04', '>=') else 'mysql-server-8.0' }}"
     cassandra_yaml: "/etc/cassandra/cassandra.yaml"
     cassandra_user: "cassandra"
     python_software_properties: "python3-software-properties"
@@ -214,11 +214,11 @@
     tomcat_webapps: "/var/lib/{{ tomcat }}/webapps/"
     psycopg2_package: "python3-psycopg2"
     mongodb_version: "{{ mongodb_version | default(8.0) | float }}"
-    pg_version: "{{ pg_version | default('16') }}"
+    pg_version: "{{ pg_version | default('18' if ansible_distribution_version is version('26.04', '>=') else '16') }}"
     postgis_version: "{{ postgis_version | default('3') }}"
     postgis_version_folder: "{{ postgis_version_folder | default('3') }}"
     postgis_scripts_version: "{{ postgis_scripts_version | default('3.6') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "24.04"
+  when: ansible_os_family == "Debian" and ansible_distribution_version is version("24.04", ">=")
   tags:
     - setfacts
 

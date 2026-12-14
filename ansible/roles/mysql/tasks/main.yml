@@ -38,6 +38,26 @@
     - mysql
   when: ansible_os_family == "Debian" and ansible_python.version.major==3
 
+# MySQL 8.4 (Ubuntu 26.04+) no longer loads mysql_native_password, which the
+# root password below and older JDBC drivers of the services still use.
+- name: keep mysql_native_password available on MySQL 8.4+ (Ubuntu 26.04+)
+  copy:
+    dest: /etc/mysql/mysql.conf.d/zz-mysql-native-password.cnf
+    content: "[mysqld]\nmysql_native_password=ON\n"
+    mode: "0644"
+  register: mysql_native_password_cnf
+  when: ansible_os_family == "Debian" and ansible_distribution_version is version("26.04", ">=")
+  tags:
+    - mysql
+
+- name: restart mysql to load mysql_native_password
+  service:
+    name: "{{ mysql_service }}"
+    state: restarted
+  when: mysql_native_password_cnf is changed
+  tags:
+    - mysql
+
 - name: warn about using the default root user password
   debug: msg="You are installing MySQL with a default root password of 'password'. Are you sure you want to do that? Specify a real password in your inventory file using the variable mysql_root_password."
   tags:
