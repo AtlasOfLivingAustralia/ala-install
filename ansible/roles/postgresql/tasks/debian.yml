@@ -13,7 +13,7 @@
 
 - name: Set postgis package names
   set_fact:
-    postgresql_packages: "{{ postgresql_packages + [ 'postgresql-{{pg_version}}-postgis-{{postgis_version}}', 'postgresql-{{pg_version}}-postgis-{{postgis_version}}-scripts', 'gdal-bin' ] }}"
+    postgresql_packages: "{{ postgresql_packages + [ 'postgresql-' ~ pg_version ~ '-postgis-' ~ postgis_version, 'postgresql-' ~ pg_version ~ '-postgis-' ~ postgis_version ~ '-scripts', 'gdal-bin' ] }}"
   when: postgis_version is defined and install_postgis | bool == True
   tags: postgresql
 
