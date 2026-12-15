@@ -1,6 +1,6 @@
+---
 - import_tasks: ../../common/tasks/hadoop-spark-dicts.yml
 
----
 - name: ensure tar, unzip, ssh is present
   package:
     name: "{{ item }}"
