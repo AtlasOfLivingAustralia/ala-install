@@ -23,7 +23,8 @@ declare -A IMAGE=(
 # A play is one partial deploy, like the ones ALA runs: <name>.yml in this
 # folder, or else ansible/<name>-standalone.yml, with inventories/<name>.ini.
 playbook() { if [[ -f $HERE/$1.yml ]]; then echo "$HERE/$1.yml"; else echo "$ANSIBLE_DIR/$1-standalone.yml"; fi; }
-# artifacts the plays download, cached once and served to the containers
+# artifacts the plays download: cached once, copied into each container and
+# read from there with a file:// maven_repo_url (no network, no firewall rule)
 ARTIFACTS=(
   au/org/ala/logger-service/4.5.0/logger-service-4.5.0-exec.jar
   au/org/ala/dashboard/2.5.0/dashboard-2.5.0.war
@@ -75,7 +76,7 @@ for v in $VERSIONS; do
   fi
 done
 
-# --- artifacts: fetched once, then served on the docker bridge ---
+# --- artifacts: fetched once ---
 for a in "${ARTIFACTS[@]}"; do
   for f in "$a" "$a.md5" "$a.sha1"; do
     [[ -s $CACHE/maven/$f ]] && continue
@@ -87,31 +88,37 @@ for a in "${ARTIFACTS[@]}"; do
   (cd "$CACHE/maven" && [[ $(md5sum < "$a" | cut -d' ' -f1) == $(cut -d' ' -f1 < "$a.md5") ]]) ||
     { rm -f "$CACHE/maven/$a"; die "checksum mismatch for $a (removed, run again)"; }
 done
-BRIDGE=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}') || die "no docker bridge"
-PORT=$("$PYTHON" -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1])')
-"$PYTHON" -m http.server "$PORT" --bind "$BRIDGE" --directory "$CACHE/maven" >"$OUT/http.log" 2>&1 &
-HTTP_PID=$!
 
 cleanup() {
-  kill "$HTTP_PID" 2>/dev/null
   docker ps -aq --filter "name=^$PREFIX-" | xargs -r docker rm -f >/dev/null
 }
+killtree() { local c; for c in $(pgrep -P "$1"); do killtree "$c"; done; kill -TERM "$1" 2>/dev/null; }
+aborted() {
+  trap - INT TERM
+  echo "Aborted: stopping the running cells" >&2
+  for c in $(pgrep -P $$); do killtree "$c"; done   # cells and their ansible-playbook
+  exit 1                                            # the EXIT trap removes the containers
+}
 trap cleanup EXIT
-trap 'exit 1' INT TERM
+trap aborted INT TERM
 
 # --- one cell: fresh container, one playbook, one ansible-core ---
 cell() {
   local v=$1 d=$2 p=$3
   local name=$PREFIX-${v//./}-${d//./}-$p log=$OUT/$v-$d-$p.log work
   work=$(mktemp -d)
+  # databases on tmpfs: on a slow disk, mysqld --initialize alone can take an hour
   docker run -d --name "$name" --privileged --cgroupns=host \
-    -v /sys/fs/cgroup:/sys/fs/cgroup:rw -e ANSIBLE_UNSAFE_WRITES=1 "${IMAGE[$d]}" >/dev/null 2>"$log" ||
+    -v /sys/fs/cgroup:/sys/fs/cgroup:rw -e ANSIBLE_UNSAFE_WRITES=1 \
+    --tmpfs /var/lib/mysql:rw,exec,size=2g --tmpfs /var/lib/postgresql:rw,exec,size=2g \
+    "${IMAGE[$d]}" >/dev/null 2>"$log" ||
     { echo "FAIL $v $d $p container did not start" >"$work/result"; cat "$work/result"; rm -rf "$work"; return; }
   # wait for systemd, then undo what the image does for its own use
   for _ in $(seq 30); do docker exec "$name" systemctl is-system-running 2>/dev/null | grep -qE 'running|degraded' && break; sleep 2; done
   docker exec "$name" sh -c 'mkdir -p /usr/share/man/man1 /data /etc/ssl/la; rm -f /usr/sbin/policy-rc.d;
     openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=dashboard.example.org \
       -keyout /etc/ssl/la/dashboard.key -out /etc/ssl/la/dashboard.pem >/dev/null 2>&1' >>"$log" 2>&1
+  docker cp "$CACHE/maven" "$name:/opt/maven-cache" >>"$log" 2>&1
   sed "s/@HOST@/$name/" "$HERE/inventories/$p.ini" >"$work/inventory.ini"
   ln -s "$ANSIBLE_DIR/group_vars" "$work/group_vars"
   : >"$work/ansible.cfg"   # defaults only, not the caller's ~/.ansible.cfg
@@ -121,7 +128,7 @@ cell() {
     ANSIBLE_LIBRARY=$ANSIBLE_DIR/library ANSIBLE_HOST_KEY_CHECKING=false ANSIBLE_NOCOLOR=1 \
     ANSIBLE_CONFIG=$work/ansible.cfg \
     "$CACHE/venv-$v/bin/ansible-playbook" -i "$work/inventory.ini" \
-      -e "maven_repo_url=http://$BRIDGE:$PORT/" "$(playbook "$p")") >>"$log" 2>&1
+      -e "maven_repo_url=file:///opt/maven-cache" "$(playbook "$p")") >>"$log" 2>&1
   rc=$?
   local secs=$((SECONDS - start)) recap first
   recap=$(grep -E ' ok=[0-9]+' "$log" | tail -1 | tr -s ' ' | sed 's/^ //')
@@ -143,10 +150,10 @@ done; done; done
 
 echo "Running ${#CELLS[@]} cells, $JOBS at a time; logs in $OUT"
 for c in "${CELLS[@]}"; do
-  while (($(jobs -rp | wc -l) > JOBS)); do wait -n; done   # +1: the http server is a job too
+  while (($(jobs -rp | wc -l) >= JOBS)); do wait -n; done
   cell $c >>"$OUT/summary.txt" &
 done
-while (($(jobs -rp | wc -l) > 1)); do wait -n; done
+wait
 
 sort -k2,4 "$OUT/summary.txt" -o "$OUT/summary.txt"
 cat "$OUT/summary.txt"
