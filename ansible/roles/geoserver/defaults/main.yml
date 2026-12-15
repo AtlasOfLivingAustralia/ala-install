@@ -1,7 +1,9 @@
-geoserver_version: "2.28.3"
+# GeoServer 2.x is a javax webapp and only runs on Tomcat 9; GeoServer 3 is Jakarta
+# and needs Tomcat 10 or later, the only Tomcat from Ubuntu 24.04 on.
+geoserver_version: "{{ '3.0.2' if (tomcat | default('tomcat9') | regex_replace('[^0-9]', '') | int) >= 10 else '2.28.3' }}"
 
 geoserver_war_url: "https://repo.osgeo.org/repository/release/org/geoserver/web/gs-web-app/{{ geoserver_version }}/gs-web-app-{{ geoserver_version }}.war"
-geoserver_war_sha1sum: "sha1:2da0b585e4b892107c9731bc4dcd60d46dc726ed"
+geoserver_war_sha1sum: "sha1:{{ '0dfecf03dc70ffb1e20c58980244f8ac469c63ff' if geoserver_version == '3.0.2' else '2da0b585e4b892107c9731bc4dcd60d46dc726ed' }}"
 
 # URLs to extensions as .zip
 # Must be compatible with the geoserver version
@@ -21,3 +23,6 @@ geoserver_jar_extension_urls:
   - "https://raw.githubusercontent.com/temi/elasticgeo/v2.7.4/gs-web-elasticsearch/target/elasticgeo2.7.4-gs2.7.4-es1.7.3.jar"
 
 tomcat_java_opts_override: "-Djava.awt.headless=true -Xmx8g -Xms4g -Xss1024k -XX:+UseG1GC"
+
+# spatial.yml passes it; spatial-standalone.yml and geoserver.yml rely on this default
+skip_geoserver_script: false
