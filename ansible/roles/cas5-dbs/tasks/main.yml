@@ -161,7 +161,7 @@
     login_port: "{{ item.login_port }}"
     login_user: "{{ item.login_user }}"
     login_password: "{{ item.login_password }}"
-    user: "{{ item.user }}"
+    name: "{{ item.user }}"
     password: "{{ item.password }}"
     priv: "{{ item.priv }}"
     host: "{{ item.host }}"

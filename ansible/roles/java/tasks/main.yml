@@ -3,7 +3,7 @@
 
 - name: "Show java version"
   debug:
-    msg: "Using java versions: java8={{ use_openjdk8 }} java11={{ use_openjdk11 }} java17={{ use_openjdk17 }} java21={{ use_openjdk21 }} java25={{ use_openjdk25 }}"
+    msg: "Using java versions: java8={{ use_openjdk8 | default(false) }} java11={{ use_openjdk11 | default(false) }} java17={{ use_openjdk17 | default(false) }} java21={{ use_openjdk21 | default(false) }} java25={{ use_openjdk25 | default(false) }}"
   tags:
     - java
 
