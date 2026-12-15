@@ -25,7 +25,7 @@ Each cell is one partial deploy, the way ALA deploys one service at a time, not 
 ansible/tests/container-matrix/run.sh
 ```
 
-It needs docker (the containers run systemd, so they are privileged), python3 with venv, and curl. The first run creates one venv per ansible-core version and downloads the artifacts (from the ALA Nexus, and GeoServer from the OSGeo repository) into the cache; later runs reuse both. The artifacts are copied into each container and read with a `file://` `maven_repo_url`, so a host firewall between the containers and the host does not matter. MySQL and PostgreSQL keep their data on tmpfs, because on a slow disk initialising MySQL alone can take an hour, and dpkg runs with `force-unsafe-io`, because its fsync of every unpacked file made one JDK take half an hour. Stopping the run (Ctrl-C, or aborting the CI build) stops the cells and removes their containers.
+It needs docker (the containers run systemd, so they are privileged), python3 with venv, and curl. The first run creates one venv per ansible-core version and downloads the artifacts from the ALA Nexus into the cache (GeoServer downloads its own war); later runs reuse both. The artifacts are copied into each container and read with a `file://` `maven_repo_url`, so a host firewall between the containers and the host does not matter. MySQL and PostgreSQL keep their data on tmpfs, because on a slow disk initialising MySQL alone can take an hour, and dpkg runs with `force-unsafe-io`, because its fsync of every unpacked file made one JDK take half an hour. Stopping the run (Ctrl-C, or aborting the CI build) stops the cells and removes their containers.
 
 Choose a subset with environment variables:
 

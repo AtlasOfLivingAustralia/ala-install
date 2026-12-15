@@ -65,9 +65,13 @@
     - geoserver
   when: webserver_nginx | bool 
 
+# from geoserver_war_url (the OSGeo repository) and not maven_repo_url: the ALA Nexus
+# does not proxy every GeoServer release and timed out on 3.0.2
 - include_tasks: ../../tomcat_deploy/tasks/main.yml
   vars:
+    tomcat_deploy_from_url: true
     war_url: '{{ geoserver_war_url }}'
+    war_checksum: '{{ geoserver_war_sha1sum }}'
     context_path: '{{ geoserver_context_path }}'
     hostname: '{{ geoserver_hostname }}'
   tags:

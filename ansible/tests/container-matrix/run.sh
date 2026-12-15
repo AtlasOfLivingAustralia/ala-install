@@ -31,13 +31,10 @@ playbook() {
 }
 # artifacts the plays download: cached once, copied into each container and
 # read from there with a file:// maven_repo_url (no network, no firewall rule).
-# <repository>|<path> takes it from another repository than MAVEN_UPSTREAM.
-OSGEO=https://repo.osgeo.org/repository/release
+# The geoserver role downloads its war from geoserver_war_url instead.
 ARTIFACTS=(
   au/org/ala/logger-service/4.5.0/logger-service-4.5.0-exec.jar
   au/org/ala/collectory/6.3.0/collectory-6.3.0.war
-  "$OSGEO|org/geoserver/web/gs-web-app/2.28.3/gs-web-app-2.28.3.war"
-  "$OSGEO|org/geoserver/web/gs-web-app/3.0.2/gs-web-app-3.0.2.war"
 )
 # the plays' hostnames, so that a role that waits for its own URL reaches it
 TEST_HOSTS=(logger.example.org collections.example.org geoserver.example.org)
@@ -91,14 +88,12 @@ done
 
 # --- artifacts: fetched once ---
 for a in "${ARTIFACTS[@]}"; do
-  repo=$MAVEN_UPSTREAM
-  [[ $a == *"|"* ]] && { repo=${a%%|*}; a=${a#*|}; }
   for f in "$a" "$a.md5" "$a.sha1"; do
     [[ -s $CACHE/maven/$f ]] && continue
     mkdir -p "$(dirname "$CACHE/maven/$f")"
     echo "Downloading $f"
-    curl -fsSL --retry 3 -o "$CACHE/maven/$f.part" "$repo/$f" &&
-      mv "$CACHE/maven/$f.part" "$CACHE/maven/$f" || die "cannot download $repo/$f"
+    curl -fsSL --retry 3 -o "$CACHE/maven/$f.part" "$MAVEN_UPSTREAM/$f" &&
+      mv "$CACHE/maven/$f.part" "$CACHE/maven/$f" || die "cannot download $MAVEN_UPSTREAM/$f"
   done
   (cd "$CACHE/maven" && [[ $(md5sum < "$a" | cut -d' ' -f1) == $(cut -d' ' -f1 < "$a.md5") ]]) ||
     { rm -f "$CACHE/maven/$a"; die "checksum mismatch for $a (removed, run again)"; }
