@@ -22,17 +22,30 @@ declare -A IMAGE=(
 )
 # A play is one partial deploy, like the ones ALA runs: <name>.yml in this
 # folder, or else ansible/<name>-standalone.yml, with inventories/<name>.ini.
-playbook() { if [[ -f $HERE/$1.yml ]]; then echo "$HERE/$1.yml"; else echo "$ANSIBLE_DIR/$1-standalone.yml"; fi; }
+playbook() {
+  local f
+  for f in "$HERE/$1.yml" "$ANSIBLE_DIR/$1-standalone.yml" "$ANSIBLE_DIR/$1.yml"; do
+    [[ -f $f ]] && { echo "$f"; return; }
+  done
+  echo "$ANSIBLE_DIR/$1-standalone.yml"
+}
 # artifacts the plays download: cached once, copied into each container and
-# read from there with a file:// maven_repo_url (no network, no firewall rule)
+# read from there with a file:// maven_repo_url (no network, no firewall rule).
+# <repository>|<path> takes it from another repository than MAVEN_UPSTREAM.
+OSGEO=https://repo.osgeo.org/repository/release
 ARTIFACTS=(
   au/org/ala/logger-service/4.5.0/logger-service-4.5.0-exec.jar
-  au/org/ala/dashboard/2.5.0/dashboard-2.5.0.war
+  au/org/ala/collectory/6.3.0/collectory-6.3.0.war
+  "$OSGEO|org/geoserver/web/gs-web-app/2.28.3/gs-web-app-2.28.3.war"
+  "$OSGEO|org/geoserver/web/gs-web-app/3.0.2/gs-web-app-3.0.2.war"
 )
+# the plays' hostnames, so that a role that waits for its own URL reaches it
+TEST_HOSTS=(logger.example.org collections.example.org geoserver.example.org)
+ADD_HOSTS=(); for h in "${TEST_HOSTS[@]}"; do ADD_HOSTS+=(--add-host "$h:127.0.0.1"); done
 
 VERSIONS=${VERSIONS:-"2.17.3 2.21.7"}
 DISTROS=${DISTROS:-"22.04 24.04 26.04"}
-PLAYS=${PLAYS:-"logger web"}
+PLAYS=${PLAYS:-"logger collectory geoserver"}
 JOBS=${JOBS:-3}
 CACHE=${CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ala-install-container-matrix}
 OUT=${OUT:-$PWD/container-matrix-results}
@@ -78,12 +91,14 @@ done
 
 # --- artifacts: fetched once ---
 for a in "${ARTIFACTS[@]}"; do
+  repo=$MAVEN_UPSTREAM
+  [[ $a == *"|"* ]] && { repo=${a%%|*}; a=${a#*|}; }
   for f in "$a" "$a.md5" "$a.sha1"; do
     [[ -s $CACHE/maven/$f ]] && continue
     mkdir -p "$(dirname "$CACHE/maven/$f")"
     echo "Downloading $f"
-    curl -fsSL --retry 3 -o "$CACHE/maven/$f.part" "$MAVEN_UPSTREAM/$f" &&
-      mv "$CACHE/maven/$f.part" "$CACHE/maven/$f" || die "cannot download $MAVEN_UPSTREAM/$f"
+    curl -fsSL --retry 3 -o "$CACHE/maven/$f.part" "$repo/$f" &&
+      mv "$CACHE/maven/$f.part" "$CACHE/maven/$f" || die "cannot download $repo/$f"
   done
   (cd "$CACHE/maven" && [[ $(md5sum < "$a" | cut -d' ' -f1) == $(cut -d' ' -f1 < "$a.md5") ]]) ||
     { rm -f "$CACHE/maven/$a"; die "checksum mismatch for $a (removed, run again)"; }
@@ -103,21 +118,34 @@ trap cleanup EXIT
 trap aborted INT TERM
 
 # --- one cell: fresh container, one playbook, one ansible-core ---
+# HTTP status of a URL from inside a container (python3 is there; curl may not be)
+HTTP_STATUS='
+import ssl, sys, urllib.error, urllib.request
+try:
+    print(urllib.request.urlopen(sys.argv[1], timeout=10, context=ssl._create_unverified_context()).status)
+except urllib.error.HTTPError as e:
+    print(e.code)
+except Exception:
+    print("000")'
+
 cell() {
   local v=$1 d=$2 p=$3
   local name=$PREFIX-${v//./}-${d//./}-$p log=$OUT/$v-$d-$p.log work
   work=$(mktemp -d)
   # databases on tmpfs: on a slow disk, mysqld --initialize alone can take an hour
-  docker run -d --name "$name" --privileged --cgroupns=host \
+  docker run -d --name "$name" --privileged --cgroupns=host "${ADD_HOSTS[@]}" \
     -v /sys/fs/cgroup:/sys/fs/cgroup:rw -e ANSIBLE_UNSAFE_WRITES=1 \
     --tmpfs /var/lib/mysql:rw,exec,size=2g --tmpfs /var/lib/postgresql:rw,exec,size=2g \
     "${IMAGE[$d]}" >/dev/null 2>"$log" ||
     { echo "FAIL $v $d $p container did not start" >"$work/result"; cat "$work/result"; rm -rf "$work"; return; }
   # wait for systemd, then undo what the image does for its own use
   for _ in $(seq 30); do docker exec "$name" systemctl is-system-running 2>/dev/null | grep -qE 'running|degraded' && break; sleep 2; done
+  # dpkg fsyncs every file it unpacks: on a slow disk one JDK takes half an hour.
+  # A throwaway container does not need that, so let it skip the fsyncs.
   docker exec "$name" sh -c 'mkdir -p /usr/share/man/man1 /data /etc/ssl/la; rm -f /usr/sbin/policy-rc.d;
-    openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=dashboard.example.org \
-      -keyout /etc/ssl/la/dashboard.key -out /etc/ssl/la/dashboard.pem >/dev/null 2>&1' >>"$log" 2>&1
+    echo force-unsafe-io > /etc/dpkg/dpkg.cfg.d/90-container-matrix-unsafe-io;
+    openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=collections.example.org \
+      -keyout /etc/ssl/la/collectory.key -out /etc/ssl/la/collectory.pem >/dev/null 2>&1' >>"$log" 2>&1
   docker cp "$CACHE/maven" "$name:/opt/maven-cache" >>"$log" 2>&1
   sed "s/@HOST@/$name/" "$HERE/inventories/$p.ini" >"$work/inventory.ini"
   ln -s "$ANSIBLE_DIR/group_vars" "$work/group_vars"
@@ -130,10 +158,23 @@ cell() {
     "$CACHE/venv-$v/bin/ansible-playbook" -i "$work/inventory.ini" \
       -e "maven_repo_url=file:///opt/maven-cache" "$(playbook "$p")") >>"$log" 2>&1
   rc=$?
-  local secs=$((SECONDS - start)) recap first
+  local secs=$((SECONDS - start)) recap first url code=
   recap=$(grep -E ' ok=[0-9]+' "$log" | tail -1 | tr -s ' ' | sed 's/^ //')
-  first=$(grep -m1 -E '^fatal:|^\[ERROR\]|^ERROR!' "$log" | cut -c1-300)
-  if ((rc == 0)); then echo "PASS $v $d $p ${secs}s | $recap"; else echo "FAIL $v $d $p ${secs}s rc=$rc | $first"; fi >"$work/result"
+  # the fatal that stopped the play is the last one; earlier ones may be ignored
+  first=$(grep -E '^fatal:|^ERROR!' "$log" | tail -1 | cut -c1-300)
+  # a deployed webapp that does not start still lets the play finish: an inventory
+  # may name a URL with "# check-url: <url>" that must answer (not 404, 5xx or nothing)
+  url=$(sed -n 's/^# check-url: *//p' "$HERE/inventories/$p.ini")
+  if ((rc == 0)) && [[ -n $url ]]; then
+    for _ in $(seq 60); do
+      code=$(docker exec "$name" python3 -c "$HTTP_STATUS" "$url" 2>/dev/null)
+      [[ $code =~ ^[1-4][0-9][0-9]$ && $code != 404 ]] && break
+      sleep 10
+    done
+    echo "check-url $url: HTTP $code" >>"$log"
+    [[ $code =~ ^[1-4][0-9][0-9]$ && $code != 404 ]] || { rc=3; first="$url answered HTTP $code after the play"; }
+  fi
+  if ((rc == 0)); then echo "PASS $v $d $p ${secs}s | ${code:+HTTP $code | }$recap"; else echo "FAIL $v $d $p ${secs}s rc=$rc | $first"; fi >"$work/result"
   cat "$work/result"
   docker rm -f "$name" >/dev/null 2>&1
   rm -rf "$work"

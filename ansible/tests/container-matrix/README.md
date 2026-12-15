@@ -4,15 +4,20 @@ Deploys a few playbooks into fresh Ubuntu containers, once per ansible-core vers
 
 | | Ubuntu 22.04 | Ubuntu 24.04 | Ubuntu 26.04 |
 |---|---|---|---|
-| ansible-core 2.17.3 (ansible 10.3.0) | logger, web | logger, web | skipped: 2.17 cannot manage Python 3.14 |
-| ansible-core 2.21.7 (ansible 14.7.0) | logger, web | logger, web | logger, web |
+| ansible-core 2.17.3 (ansible 10.3.0) | logger, collectory, geoserver | logger, collectory, geoserver | skipped: 2.17 cannot manage Python 3.14 |
+| ansible-core 2.21.7 (ansible 14.7.0) | logger, collectory, geoserver | logger, collectory, geoserver | logger, collectory, geoserver |
 
 - `logger`: `logger-standalone.yml`, logger-service as an exec jar with mysql and nginx.
-- `web`: `web.yml` here, the dashboard war in tomcat behind nginx with `ssl=true` and `force_https=true`, written as INI strings like a generated inventory.
+- `collectory`: `collectory-standalone.yml`, the collectory war in tomcat (tomcat10 from 24.04) behind nginx with `ssl=true` and `force_https=true`, with mysql and i18n; variables written as INI strings like a generated inventory.
+- `geoserver`: `geoserver.yml`, the geoserver war in tomcat behind nginx. The role waits until GeoServer answers, so this cell also fails when tomcat cannot run the war: GeoServer 2.x is a javax webapp for Tomcat 9, GeoServer 3 a Jakarta one for Tomcat 10, the only Tomcat from Ubuntu 24.04 on.
 
 The inventories use example.org and need nothing from any portal.
 
-Each cell is one partial deploy, the way ALA deploys one service at a time, not a whole portal. A play called `name` is `name.yml` in this folder or, if there is none, `ansible/name-standalone.yml`, deployed with `inventories/name.ini`. To add a service, add its inventory here (and a play only if it has no standalone playbook).
+The containers resolve the plays' hostnames to themselves, so a role that waits for its own URL reaches it.
+
+A play can finish while the webapp it deployed does not start (a war tomcat cannot run, a jar that exits). So an inventory names a URL in a `# check-url: <url>` line, and after the play the cell asks it for up to ten minutes: a 404, a 5xx or no answer fails the cell (rc=3 in its log).
+
+Each cell is one partial deploy, the way ALA deploys one service at a time, not a whole portal. A play called `name` is `name.yml` in this folder or, if there is none, `ansible/name-standalone.yml` or `ansible/name.yml`, deployed with `inventories/name.ini`. To add a service, add its inventory here (and a play only if it has no standalone playbook).
 
 ## Run it
 
@@ -20,12 +25,12 @@ Each cell is one partial deploy, the way ALA deploys one service at a time, not 
 ansible/tests/container-matrix/run.sh
 ```
 
-It needs docker (the containers run systemd, so they are privileged), python3 with venv, and curl. The first run creates one venv per ansible-core version and downloads the two artifacts from the ALA Nexus into the cache; later runs reuse both. The artifacts are copied into each container and read with a `file://` `maven_repo_url`, so a host firewall between the containers and the host does not matter. MySQL and PostgreSQL keep their data on tmpfs, because on a slow disk initialising MySQL alone can take an hour. Stopping the run (Ctrl-C, or aborting the CI build) stops the cells and removes their containers.
+It needs docker (the containers run systemd, so they are privileged), python3 with venv, and curl. The first run creates one venv per ansible-core version and downloads the artifacts (from the ALA Nexus, and GeoServer from the OSGeo repository) into the cache; later runs reuse both. The artifacts are copied into each container and read with a `file://` `maven_repo_url`, so a host firewall between the containers and the host does not matter. MySQL and PostgreSQL keep their data on tmpfs, because on a slow disk initialising MySQL alone can take an hour, and dpkg runs with `force-unsafe-io`, because its fsync of every unpacked file made one JDK take half an hour. Stopping the run (Ctrl-C, or aborting the CI build) stops the cells and removes their containers.
 
 Choose a subset with environment variables:
 
 ```bash
-VERSIONS=2.21.7 DISTROS=26.04 PLAYS=web ansible/tests/container-matrix/run.sh
+VERSIONS=2.21.7 DISTROS=26.04 PLAYS=collectory ansible/tests/container-matrix/run.sh
 ```
 
 `run.sh -h` lists them all (`JOBS`, `CACHE`, `OUT`, `MAVEN_UPSTREAM`...).
