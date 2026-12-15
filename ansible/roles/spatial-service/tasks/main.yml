@@ -165,7 +165,7 @@
     url: "{{ pipelines_shapefiles_url | default('https://pipelines-shp.s3-ap-southeast-2.amazonaws.com/pipelines-shapefiles.zip') }}"
     dest: "{{ data_dir }}/pipelines-shp/pipelines-shapefiles.zip"
     checksum: "{{ pipelines_shapefiles_checksum | default('sha1:d4755425902e109e749c319f8d4ee98fa7ef2c4d') }}"
-  when: spatial_sandbox_enable is defined and spatial_sandbox_enable
+  when: spatial_sandbox_enable is defined and spatial_sandbox_enable | bool
   tags:
     - spatial-service
     - spatial-deps
@@ -176,7 +176,7 @@
     url: "{{ sds_layers_with_bitmaps_url | default('https://archives.ala.org.au/archives/layers/sds-layers_with_bitmaps.tgz') }}"
     checksum: "{{ sds_layers_with_bitmaps_checksum | default('sha1:edc02525fdc1df0c587887b6df91d0b6ecd63cd7') }}"
     dest: "{{ data_dir }}/pipelines-shp/sds-layers.tgz"
-  when: spatial_sandbox_enable is defined and spatial_sandbox_enable
+  when: spatial_sandbox_enable is defined and spatial_sandbox_enable | bool
   tags:
     - spatial-service
     - spatial-deps
@@ -191,7 +191,7 @@
     - spatial-service
     - spatial-deps
     - spatial-sandbox
-  when: pipelines_shapefiles_extra_url is defined and spatial_sandbox_enable
+  when: pipelines_shapefiles_extra_url is defined and spatial_sandbox_enable | bool
 
 - name: spatial sandbox, unpack SHP files
   unarchive:
@@ -203,7 +203,7 @@
   with_items:
     - "{{ data_dir }}/pipelines-shp/pipelines-shapefiles.zip"
     - "{{ data_dir }}/pipelines-shp/sds-layers.tgz"
-  when: spatial_sandbox_enable is defined and spatial_sandbox_enable
+  when: spatial_sandbox_enable is defined and spatial_sandbox_enable | bool
   tags:
     - spatial-service
     - spatial-deps
@@ -222,7 +222,7 @@
     - spatial-service
     - spatial-deps
     - spatial-sandbox
-  when: pipelines_shapefiles_extra_url is defined and spatial_sandbox_enable
+  when: pipelines_shapefiles_extra_url is defined and spatial_sandbox_enable | bool
 
 - name: spatial sandbox, copy pipelines-vocabularies
   template: src={{ item }} dest={{data_dir}}/pipelines-vocabularies
@@ -233,7 +233,7 @@
     - "pipelines-vocabularies/LifeStage.json"
     - "pipelines-vocabularies/OccurrenceStatus.json"
     - "pipelines-vocabularies/Pathway.json"
-  when: spatial_sandbox_enable is defined and spatial_sandbox_enable
+  when: spatial_sandbox_enable is defined and spatial_sandbox_enable | bool
   tags:
     - spatial-service
     - spatial-deps
@@ -244,7 +244,7 @@
   with_items:
     - "la-pipelines/la-pipelines.yaml"
     - "la-pipelines/log4j.properties"
-  when: spatial_sandbox_enable is defined and spatial_sandbox_enable
+  when: spatial_sandbox_enable is defined and spatial_sandbox_enable | bool
   tags:
     - spatial-service
     - spatial-deps

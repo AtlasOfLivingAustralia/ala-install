@@ -24,7 +24,7 @@
   tags:
     - hosts
   when:
-    - use_reporting_server and is_primary | bool
+    - use_reporting_server | bool and is_primary | bool
 
 - name: "Create system user for ecodata"
   user:
@@ -373,7 +373,7 @@
     - nginx_vhost
     - deploy
     - ecodata
-  when: webserver_nginx | bool  and use_reporting_server
+  when: webserver_nginx | bool  and use_reporting_server | bool
 
 - name: add nginx vhost to proxy to grails
   include_role:
@@ -389,7 +389,7 @@
         is_proxy: true
         proxy_pass: "http://127.0.0.1:{{ ecodata_server_port }}{{ecodata_proxy_target}}"
 
-  when: webserver_nginx | bool  and not use_reporting_server
+  when: webserver_nginx | bool  and not use_reporting_server | bool
   tags:
     - nginx_vhost
 

@@ -2,16 +2,16 @@
 - set_fact: vhost={{ hostname.find(':') == -1 and hostname.find('localhost') == -1 and hostname.find('127.0.0.1') == -1 }}
 
 - set_fact: war_filename="ROOT" log_filename={{ log_filename | default(artifactId) }}
-  when: root_app
+  when: root_app | bool
 
 - set_fact: war_filename="{{ context_path.replace('/', '') }}" log_filename={{ log_filename | default(context_path.replace('/', '')) }}
-  when: not root_app
+  when: not root_app | bool
 
 - set_fact: tomcat_deploy_dir="{{ tomcat_dir }}/webapps"
-  when: not vhost
+  when: not vhost is truthy
 
 - set_fact: tomcat_deploy_dir="{{ tomcat_dir }}/webapps-{{hostname }}"
-  when: vhost
+  when: vhost is truthy
 
 - debug: msg="war_filename is {{ war_filename }}; tomcat_deploy_dir is {{ tomcat_deploy_dir }}; log_filename is {{ log_filename }}"
 
@@ -29,13 +29,13 @@
 
 - name: create tomcat vhost
   tomcat_vhost: name="{{ hostname }}" remote_ip_valve="{{tomcat_enable_remote_ip_valve | default(false)}}" remote_internal_proxies="{{tomcat_remote_internal_proxies | default(None)}}" tomcat_conf_dir="{{ tomcat_conf_dir }}"
-  when: vhost
+  when: vhost is truthy
   notify:
     - restart tomcat
 
 - name: ensure tomcat vhost webapps directory exists if necessary
   file: path="{{ tomcat_deploy_dir }}" state=directory owner={{tomcat_user}} group={{tomcat_user}}
-  when: vhost
+  when: vhost is truthy
   notify:
     - restart tomcat
 

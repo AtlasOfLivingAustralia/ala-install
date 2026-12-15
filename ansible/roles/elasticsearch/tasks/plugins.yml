@@ -2,14 +2,14 @@
 
 - name: elasticsearch-plugins | Install plugins
   command: "{{elasticsearch_home}}/bin/plugin install {{item.name}} creates={{elasticsearch_plugindir}}/{{item.dir|default(item.name.split('/')[-1])}}"
-  when: item.remove is not defined or not item.remove
+  when: item.remove is not defined or not item.remove | bool
   with_items: "{{elasticsearch_plugins}}"
   ignore_errors: yes
   notify: elasticsearch restart
 
 - name: elasticsearch-plugins | Remove plugins
   command: "{{elasticsearch_home}}/bin/plugin remove {{item.name}}"
-  when: item.remove is defined and item.remove
+  when: item.remove is defined and item.remove | bool
   with_items: "{{elasticsearch_plugins}}"
   ignore_errors: yes
   notify: elasticsearch restart

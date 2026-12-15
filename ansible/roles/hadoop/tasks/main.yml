@@ -36,6 +36,11 @@
     shell: "{{ hadoop.user_shell }}"
     generate_ssh_key: yes
     state: present
+  # several service aliases of one host create the same user at once
+  register: hdfs_service_account
+  until: hdfs_service_account is succeeded
+  retries: 5
+  delay: 5
   when: not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
@@ -254,7 +259,7 @@
     src: java_home.sh.j2
     dest: /etc/profile.d/java_home.sh
     mode: 0777
-  when: java_home is defined and java_home and not hadoop_pre_installed.stat.exists
+  when: java_home is defined and java_home | default('', true) | length > 0 and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 # TODO this should be ran for existing installs

@@ -33,7 +33,7 @@
   notify: restart elasticsearch
 
 #Copy the systemd specific file if systemd is installed
-- when: use_system_d and m_lock_enabled
+- when: use_system_d | bool and m_lock_enabled
   become: yes
   block:
     - name: Make sure destination dir exists

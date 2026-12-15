@@ -87,7 +87,7 @@
 
 - name: ensure HTTPS certificate directory exists (if required)
   file: path={{ ssl_certificate_server_dir }} state=directory owner={{tomcat_user}} group={{tomcat_user}}
-  when: ssl and ssl_certificate_server_dir is defined
+  when: ssl | bool and ssl_certificate_server_dir is defined
   tags:
     - apache
 
@@ -123,7 +123,7 @@
     - "{{ssl_certificate_local_dir}}/{{ssl_cert_file}}"
     - "{{ssl_certificate_local_dir}}/{{ssl_key_file}}"
     - "{{ssl_certificate_local_dir}}/{{ssl_chain_file}}"
-  when: ssl and copy_https_certs_from_local and ssl_certificate_server_dir is defined
+  when: ssl | bool and copy_https_certs_from_local | bool and ssl_certificate_server_dir is defined
   notify:
     - reload apache
   tags:
@@ -141,7 +141,7 @@
 
 - name: Enable SSL module for Apache (if required)
   apache2_module: state=present name=ssl
-  when: ssl is defined and ssl
+  when: ssl is defined and ssl | bool
   tags:
     - apache
 

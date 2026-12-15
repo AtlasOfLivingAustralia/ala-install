@@ -66,7 +66,7 @@
 
 - name: make sure required parameters are defined
   fail: msg="One or more mandatory parameters are not defined - ssl_certificate_server_dir, ssl_cert_file, ssl_key_file. If you don't want https, set ssl=false in inventory."
-  when: ssl and (ssl_key_file is undefined or ssl_cert_file is undefined or ssl_certificate_server_dir is undefined)
+  when: ssl | bool and (ssl_key_file is undefined or ssl_cert_file is undefined or ssl_certificate_server_dir is undefined)
   tags:
     - nginx_vhost
 
@@ -94,7 +94,7 @@
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_cert_file | default('') }}"
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_key_file | default('') }}"
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_chain_file | default('') }}"
-  when: ssl | bool == True and copy_https_certs_from_local and vhost_required | bool == True
+  when: ssl | bool == True and copy_https_certs_from_local | bool and vhost_required | bool == True
   notify:
    - reload nginx
   tags:
@@ -274,7 +274,7 @@
   template:
     src: "fragment_02_upstream.j2"
     dest: "{{nginx_conf_dir}}/conf.d/http_02_upstream_{{ hostname }}_127.0.0.1_{{ tomcat_server_port | default('8080', True) }}.conf"
-  when: vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy and item.proxy_pass is defined
+  when: vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy | bool and item.proxy_pass is defined
   with_items:
     - "{{ nginx_paths }}"
   notify:

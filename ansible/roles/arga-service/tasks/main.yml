@@ -114,7 +114,7 @@
     name: java
   tags:
     - arga-service
-  when: use_docker
+  when: use_docker | bool
 
 - name: add nginx vhost if configured
   include_role:

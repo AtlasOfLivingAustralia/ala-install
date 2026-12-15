@@ -49,26 +49,26 @@
 
 - set_fact:
     tomcat_deploy_dir: "/var/lib/{{ tomcat }}/webapps"
-  when: not vhost
+  when: not vhost is truthy
   tags:
     - solr
 
 - set_fact:
     tomcat_deploy_dir : "/var/lib/{{ tomcat }}/webapps-{{ solr_hostname }}"
-  when: vhost is defined and vhost
+  when: vhost is defined and vhost is truthy
   tags:
     - solr
 
 - set_fact:
    tomcat_context_dir : "/var/lib/{{tomcat}}/conf/Catalina/localhost"
-  when: not vhost
+  when: not vhost is truthy
   tags:
     - solr_config
     - solr
 
 - set_fact:
     tomcat_context_dir : "/var/lib/{{tomcat}}/conf/Catalina/{{ solr_hostname }}"
-  when: vhost is defined and vhost
+  when: vhost is defined and vhost is truthy
   tags:
     - solr_config
     - solr
