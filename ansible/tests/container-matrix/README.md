@@ -8,14 +8,14 @@ Deploys a few playbooks into fresh Ubuntu containers, once per ansible-core vers
 | ansible-core 2.21.7 (ansible 14.7.0) | logger, collectory, geoserver | logger, collectory, geoserver | logger, collectory, geoserver |
 
 - `logger`: `logger-standalone.yml`, logger-service as an exec jar with mysql and nginx.
-- `collectory`: `collectory-standalone.yml`, the collectory war in tomcat (tomcat10 from 24.04) behind nginx with `ssl=true` and `force_https=true`, with mysql and i18n; variables written as INI strings like a generated inventory.
+- `collectory`: `collectory-standalone.yml`, collectory behind nginx, as a war in tomcat9 on 22.04 and as an exec jar from 24.04 on (Tomcat 10 only runs Jakarta webapps; the ALA wars are javax), with `ssl=true` and `force_https=true`, with mysql and i18n; variables written as INI strings like a generated inventory.
 - `geoserver`: `geoserver.yml`, the geoserver war in tomcat behind nginx. The role waits until GeoServer answers, so this cell also fails when tomcat cannot run the war: GeoServer 2.x is a javax webapp for Tomcat 9, GeoServer 3 a Jakarta one for Tomcat 10, the only Tomcat from Ubuntu 24.04 on.
 
 The inventories use example.org and need nothing from any portal.
 
 The containers resolve the plays' hostnames to themselves, so a role that waits for its own URL reaches it.
 
-A play can finish while the webapp it deployed does not start (a war tomcat cannot run, a jar that exits). So an inventory names a URL in a `# check-url: <url>` line, and after the play the cell asks it for up to ten minutes: a 404, a 5xx or no answer fails the cell (rc=3 in its log).
+A play can finish while the webapp it deployed does not start (a war tomcat cannot run, a jar that exits). So an inventory names a URL in a `# check-url: <url>` line, and after the play the cell asks it for up to ten minutes: a 404, a 5xx or no answer fails the cell (rc=3 in its log). Services that cannot start without CAS (collectory, and most ALA webapps) have no check-url: that needs a deploy with CAS first. `KEEP=1` keeps the containers of failed cells to look inside.
 
 Each cell is one partial deploy, the way ALA deploys one service at a time, not a whole portal. A play called `name` is `name.yml` in this folder or, if there is none, `ansible/name-standalone.yml` or `ansible/name.yml`, deployed with `inventories/name.ini`. To add a service, add its inventory here (and a play only if it has no standalone playbook).
 

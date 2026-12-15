@@ -35,6 +35,7 @@ playbook() {
 ARTIFACTS=(
   au/org/ala/logger-service/4.5.0/logger-service-4.5.0-exec.jar
   au/org/ala/collectory/6.3.0/collectory-6.3.0.war
+  au/org/ala/collectory/6.3.0/collectory-6.3.0-exec.jar
 )
 # the plays' hostnames, so that a role that waits for its own URL reaches it
 TEST_HOSTS=(logger.example.org collections.example.org geoserver.example.org)
@@ -44,6 +45,7 @@ VERSIONS=${VERSIONS:-"2.17.3 2.21.7"}
 DISTROS=${DISTROS:-"22.04 24.04 26.04"}
 PLAYS=${PLAYS:-"logger collectory geoserver"}
 JOBS=${JOBS:-3}
+KEEP=${KEEP:-0}
 CACHE=${CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ala-install-container-matrix}
 OUT=${OUT:-$PWD/container-matrix-results}
 MAVEN_UPSTREAM=${MAVEN_UPSTREAM:-https://nexus.ala.org.au/repository/public}
@@ -60,6 +62,7 @@ Environment (defaults in brackets):
   JOBS      cells run at the same time   [$JOBS]
   CACHE     venvs and artifacts cache    [$CACHE]
   OUT       logs, summary.txt, junit.xml [$OUT]
+  KEEP      1 keeps the containers of failed cells, to look inside [$KEEP]
 Cells whose ansible-core does not support the target's Python are skipped
 (2.17 cannot manage Ubuntu 26.04, which ships Python 3.14).
 EOF
@@ -100,11 +103,19 @@ for a in "${ARTIFACTS[@]}"; do
 done
 
 cleanup() {
-  docker ps -aq --filter "name=^$PREFIX-" | xargs -r docker rm -f >/dev/null
+  [[ $KEEP == 1 && -z ${ABORTED:-} ]] && return   # the failed cells' containers stay
+  # twice: a docker run killed by an abort may still have its container created
+  # by the daemon after the first pass
+  local i
+  for i in 1 2; do
+    docker ps -aq --filter "name=^$PREFIX-" | xargs -r docker rm -f >/dev/null
+    [[ $i == 1 ]] && sleep 5
+  done
 }
 killtree() { local c; for c in $(pgrep -P "$1"); do killtree "$c"; done; kill -TERM "$1" 2>/dev/null; }
 aborted() {
   trap - INT TERM
+  ABORTED=1
   echo "Aborted: stopping the running cells" >&2
   for c in $(pgrep -P $$); do killtree "$c"; done   # cells and their ansible-playbook
   exit 1                                            # the EXIT trap removes the containers
@@ -156,7 +167,7 @@ cell() {
   local secs=$((SECONDS - start)) recap first url code=
   recap=$(grep -E ' ok=[0-9]+' "$log" | tail -1 | tr -s ' ' | sed 's/^ //')
   # the fatal that stopped the play is the last one; earlier ones may be ignored
-  first=$(grep -E '^fatal:|^ERROR!' "$log" | tail -1 | cut -c1-300)
+  first=$(grep -E '^fatal:|^\[ERROR\]|^ERROR!' "$log" | tail -1 | cut -c1-300)
   # a deployed webapp that does not start still lets the play finish: an inventory
   # may name a URL with "# check-url: <url>" that must answer (not 404, 5xx or nothing)
   url=$(sed -n 's/^# check-url: *//p' "$HERE/inventories/$p.ini")
@@ -171,7 +182,11 @@ cell() {
   fi
   if ((rc == 0)); then echo "PASS $v $d $p ${secs}s | ${code:+HTTP $code | }$recap"; else echo "FAIL $v $d $p ${secs}s rc=$rc | $first"; fi >"$work/result"
   cat "$work/result"
-  docker rm -f "$name" >/dev/null 2>&1
+  if ((rc != 0)) && [[ $KEEP == 1 ]]; then
+    echo "kept container $name" >>"$log"
+  else
+    docker rm -f "$name" >/dev/null 2>&1
+  fi
   rm -rf "$work"
 }
 
