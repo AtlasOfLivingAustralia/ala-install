@@ -51,7 +51,7 @@
       url: '{{ es_apt_key }}'
       dest: /etc/apt/trusted.gpg.d/elasticsearch.asc
       mode: 0644
-    when: es_add_repository and es_apt_key | string
+    when: es_add_repository | bool and es_apt_key | default('', true) | length > 0
 
   - name: Debian - Add elasticsearch repository
     apt_repository:
