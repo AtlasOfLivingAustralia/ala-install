@@ -155,6 +155,14 @@
   tags:
   - setfacts
 
+# Tomcat 10 and later run Jakarta webapps only, and the ALA wars are javax ones:
+# from there on, roles deploy their -exec.jar (packaging jar) by default instead
+- name: set whether tomcat is a Jakarta one
+  set_fact:
+    tomcat_jakarta: "{{ (tomcat | default('tomcat9') | regex_replace('[^0-9]', '') | int) >= 10 }}"
+  tags:
+  - setfacts
+
 - name: set ubuntu-20.04+ variables
   set_fact:
     libtcnative: "libtcnative-1"

@@ -1,0 +1,5 @@
+# Ports of the services deployed as exec jars (exec_jar, the default from Tomcat 10
+# on). Several services can share a host, so each one has its own; nginx proxies to
+# it. <service>_tomcat_server_port in an inventory overrides the one here.
+exec_jar_ports:
+  collectory: 9101
