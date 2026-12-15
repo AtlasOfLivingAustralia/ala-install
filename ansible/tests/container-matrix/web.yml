@@ -1,0 +1,8 @@
+# tomcat war + nginx with ssl=true and force_https (INI strings)
+- hosts: all
+  roles:
+    - common
+    - java
+    - tomcat
+    - webserver
+    - dashboard
