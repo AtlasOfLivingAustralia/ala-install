@@ -7,6 +7,20 @@
   tags:
     - java
 
+# Several service aliases of one host (hadoop, spark, pipelines...) install
+# java at the same time. Up to ansible-core 2.19 the apt module waits for the
+# lock only before it starts, so the apt-get runs that lose the race fail at
+# once: make apt-get itself wait (newer versions pass lock_timeout to it).
+- name: apt-get waits for the dpkg lock instead of failing
+  copy:
+    dest: /etc/apt/apt.conf.d/90ala-install-dpkg-lock-timeout
+    content: 'DPkg::Lock::Timeout "900";'
+    mode: "0644"
+  become: yes
+  when: ansible_os_family == "Debian"
+  tags:
+    - java
+
 - include_tasks: openjdk-java-8.yml
   when: use_openjdk8 is defined and use_openjdk8 | bool == True
 

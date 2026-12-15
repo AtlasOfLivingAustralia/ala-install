@@ -12,8 +12,7 @@
     pkg:
     - ca-certificates
     - "{{ java_package }}"
-    # several service aliases of one host run this at once: wait for the dpkg lock
-    lock_timeout: 900
+    lock_timeout: 900   # ansible-core 2.20+ passes it to apt-get as DPkg::Lock::Timeout
     state: latest
   when: ansible_os_family == "Debian"
   tags:
