@@ -1,9 +1,11 @@
 ---
 - name: set fact allow_downgrade to no
-  set_fact: allow_downgrade=no
+  set_fact:
+    allow_downgrade: false
 
 - name: set fact allow_downgrade to yes
-  set_fact: allow_downgrade=yes
+  set_fact:
+    allow_downgrade: true
   when: es_allow_downgrades
 
 - name: Ensure libselinux-python on CentOS 6.x

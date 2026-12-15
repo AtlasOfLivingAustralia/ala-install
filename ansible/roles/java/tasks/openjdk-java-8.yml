@@ -10,6 +10,8 @@
     pkg: 
      - ca-certificates
      - "{{ java_package }}"
+    # several service aliases of one host run this at once: wait for the dpkg lock
+    lock_timeout: 900
     state: latest
     update_cache: yes
   when: ansible_os_family == "Debian"
