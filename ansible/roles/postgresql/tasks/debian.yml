@@ -1,9 +1,9 @@
 - name: Gather OS Specific Variables
   include_vars: "{{ item }}"
   with_first_found:
-    - "../vars/{{ ansible_distribution }}-{{ ansible_distribution_version }}.yml"
-    - "../vars/{{ ansible_distribution }}.yml"
-    - "../vars/{{ ansible_os_family }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_version'] }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}.yml"
+    - "../vars/{{ ansible_facts['os_family'] }}.yml"
   tags: postgresql
 
 - include_tasks: apt.yaml

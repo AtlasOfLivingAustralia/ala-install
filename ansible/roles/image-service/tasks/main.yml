@@ -164,7 +164,7 @@
 
 - name: install openjfx (Debian)
   apt: pkg=openjfx state=latest update_cache=yes
-  when: ansible_os_family == "Debian" and use_openjdk8
+  when: ansible_facts['os_family'] == "Debian" and use_openjdk8
   notify:
      - restart image-service
   tags:
@@ -182,7 +182,7 @@
       vars:
         params:
           files:
-            - "{{ ansible_os_family }}.yml"
+            - "{{ ansible_facts['os_family'] }}.yml"
             - "main.yml"
           paths:
             - "vars"
@@ -209,14 +209,14 @@
         state: present
       become: true
       when:
-        - ansible_distribution == "Ubuntu"
-        - ansible_virtualization_type not in snap_unsupported_virt_types
+        - ansible_facts['distribution'] == "Ubuntu"
+        - ansible_facts['virtualization_type'] not in snap_unsupported_virt_types
 
     - name: Install svgo for SVG optimisation (npm)
       become: true
       when: >
-        ansible_distribution != "Ubuntu" or
-        ansible_virtualization_type in snap_unsupported_virt_types
+        ansible_facts['distribution'] != "Ubuntu" or
+        ansible_facts['virtualization_type'] in snap_unsupported_virt_types
       block:
         - name: Ensure npm is installed for svgo
           ansible.builtin.package:
@@ -233,11 +233,11 @@
       register: oxipng_installed_version
       changed_when: false
       failed_when: false
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
 
     - name: Install oxipng with optipng fallback (Debian/Ubuntu)
       when:
-        - ansible_os_family == "Debian"
+        - ansible_facts['os_family'] == "Debian"
         - oxipng_installed_version.stdout != (oxipng_version + "-1")
       block:
         - name: Try to install oxipng from GitHub

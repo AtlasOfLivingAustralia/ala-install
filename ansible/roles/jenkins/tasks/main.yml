@@ -1,43 +1,43 @@
 - include_tasks: ../../common/tasks/setfacts.yml
 
 - apt_key: url="https://pkg.jenkins.io/{{ jenkins_channel }}/jenkins.io.key" state=present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - apt_repository: repo="deb https://pkg.jenkins.io/{{ jenkins_channel }} binary/" state=present update-cache=yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - name: install packages
   apt: 
     name: ['jenkins', 'git']
     state: present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - name: create JENKINS_HOME
   file: name=/data/jenkins state=directory owner=jenkins group=jenkins
   notify: restart jenkins
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - lineinfile: dest=/etc/default/jenkins backrefs=yes regexp=^HTTP_PORT= line="HTTP_PORT={{ jenkins_port | default('-1') }}"
   notify: restart jenkins
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - lineinfile: dest=/etc/default/jenkins backrefs=yes regexp=^AJP_PORT= line="AJP_PORT={{ jenkins_ajp_port | default('9009') }}"
   notify: restart jenkins
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - lineinfile: dest=/etc/default/jenkins backrefs=yes regexp=^JENKINS_HOME=/var/lib/jenkins line=JENKINS_HOME=/data/jenkins
   notify: restart jenkins
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - service: name=jenkins enabled=yes state=started
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: jenkins
 
 - apache2_module: state=present name={{ item }}
@@ -45,15 +45,15 @@
    - proxy_ajp
    - ssl
   notify: restart apache
-  when: ansible_os_family == "Debian" and not webserver_nginx
+  when: ansible_facts['os_family'] == "Debian" and not webserver_nginx
   tags: jenkins
 
 - copy: src=000-default.conf dest=/etc/apache2/sites-available/000-default.conf
   notify: reload apache
-  when: ansible_os_family == "Debian" and not webserver_nginx
+  when: ansible_facts['os_family'] == "Debian" and not webserver_nginx
   tags: jenkins
 
 - template: src=default-ssl.conf.j2 dest=/etc/apache2/sites-available/default-ssl.conf
   notify: reload apache
-  when: ansible_os_family == "Debian" and not webserver_nginx
+  when: ansible_facts['os_family'] == "Debian" and not webserver_nginx
   tags: jenkins

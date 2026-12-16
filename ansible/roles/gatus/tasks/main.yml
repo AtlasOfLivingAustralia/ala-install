@@ -9,8 +9,8 @@
     path: "{{ data_dir }}/{{ item }}"
     state: directory
     mode: '0755'
-    owner: "{{ docker_default_user | default(ansible_user_id) }}"
-    group: "{{ docker_default_user | default(ansible_user_id) }}"
+    owner: "{{ docker_default_user | default(ansible_facts['user_id']) }}"
+    group: "{{ docker_default_user | default(ansible_facts['user_id']) }}"
   with_items:
     - "gatus"
   when: deployment_type == 'container'

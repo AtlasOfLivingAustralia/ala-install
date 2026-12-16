@@ -15,7 +15,7 @@
     - mysql-client
     - python-mysqldb
     - python-pymongo
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags:
     - cas-dbs
 
@@ -26,21 +26,21 @@
     packages:
       - mysql-client
       - python3-mysqldb
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
   tags:
     - cas-dbs
 
 - name: Install pip when necessary
   apt:
     name: python-pip
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags:
     - cas-dbs
 
 - name: Install pip3 when necessary
   apt:
     name: python3-pip
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
   tags:
     - cas-dbs
 
@@ -48,13 +48,13 @@
   pip:
     name: pymongo
     version: "4.8.0"
-  when: ansible_python.version.major==3 and ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", "<")
+  when: ansible_facts['python']['version']['major']==3 and ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", "<")
   tags:
     - cas-dbs
 
 - name: Install pip python-pymongo package for ubuntu >= 22.04
-  shell: python3 -m pip install pymongo==4.13.2 {{ '--break-system-packages' if ansible_distribution_version is version('24.04', '>=') else '' }}
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", ">=")
+  shell: python3 -m pip install pymongo==4.13.2 {{ '--break-system-packages' if ansible_facts['distribution_version'] is version('24.04', '>=') else '' }}
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", ">=")
   tags:
     - cas-dbs
 
@@ -133,7 +133,7 @@
 
 - name: Need the external ipv4 address for mysql cas user when using external database
   set_fact:
-    cas_mysql_src_host: "{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}"
+    cas_mysql_src_host: "{{ hostvars[inventory_hostname]['ansible_facts']['default_ipv4']['address'] }}"
   when:
     cas_db_hostname != 'localhost'
 
@@ -145,7 +145,7 @@
 
 - name: Need the external ipv4 address for mysql apikey user when using external database
   set_fact:
-    apikey_mysql_src_host: "{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}"
+    apikey_mysql_src_host: "{{ hostvars[inventory_hostname]['ansible_facts']['default_ipv4']['address'] }}"
   when:
     apikey_db_hostname != 'localhost'
 

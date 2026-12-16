@@ -12,7 +12,7 @@
   apt:
     name: python-lxml
     state: present
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags:
   - service
 
@@ -20,7 +20,7 @@
   apt:
     name: python3-lxml
     state: present
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
   tags:
   - service
 

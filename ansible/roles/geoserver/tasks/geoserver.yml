@@ -31,7 +31,7 @@
     backup=yes
   notify:
     - restart tomcat
-  when: ansible_os_family == "Debian" and tomcat == "tomcat9"
+  when: ansible_facts['os_family'] == "Debian" and tomcat == "tomcat9"
   tags:
     - tomcat
     - geoserver

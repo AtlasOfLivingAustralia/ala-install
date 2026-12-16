@@ -101,7 +101,7 @@
     - "nameindex-stage"
 
 - name: Backup existing
-  command: mv {{ data_dir }}/lucene/namematching {{ data_dir }}/lucene/namematching-{{ ansible_date_time.epoch}}
+  command: mv {{ data_dir }}/lucene/namematching {{ data_dir }}/lucene/namematching-{{ ansible_facts['date_time']['epoch']}}
   when: existing_name_dir_status.stat.exists == True and (nameindex_ala_downloaded.changed or nameindex_nonala_downloaded.changed)
   tags:
     - "nameindex"

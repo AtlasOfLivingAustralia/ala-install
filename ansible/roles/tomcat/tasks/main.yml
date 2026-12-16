@@ -10,7 +10,7 @@
   apt_repository:
     repo: deb http://archive.ubuntu.com/ubuntu xenial universe
     state: present
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "18.04" and tomcat == "tomcat7"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "18.04" and tomcat == "tomcat7"
   tags:
   - packages
   - tomcat
@@ -18,7 +18,7 @@
 
 - name: install libtcnative-1 (RedHat)
   yum: pkg={{libtcnative}} state=present
-  when: ansible_os_family == "RedHat" and tomcat_apr | bool == True
+  when: ansible_facts['os_family'] == "RedHat" and tomcat_apr | bool == True
   tags:
     - packages
     - tomcat
@@ -27,21 +27,21 @@
   yum: name={{tomcat}} state=present
   notify: 
     - restart tomcat
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   tags:
     - packages
     - tomcat
 
 - name: install libtcnative-1 (Debian)
   apt: pkg={{libtcnative}} state=latest update_cache=yes
-  when: ansible_os_family == "Debian" and tomcat_apr | bool == True
+  when: ansible_facts['os_family'] == "Debian" and tomcat_apr | bool == True
   tags:
     - packages
     - tomcat
 
 - name: install tomcat (Debian)
   apt: pkg={{tomcat}} state=latest update_cache=yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   register: tomcat_installed
   tags:
     - packages
@@ -139,13 +139,13 @@
     backup=yes
   notify: 
     - restart tomcat
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   tags:
     - tomcat
 
 - name: "Show tomcat and distro"
   debug:
-    msg: "Using distro {{ansible_distribution_version}} and {{tomcat}}"
+    msg: "Using distro {{ansible_facts['distribution_version']}} and {{tomcat}}"
   tags:
     - tomcat
 
@@ -156,7 +156,7 @@
     java_security_properties_file: "/etc/{{ tomcat }}/security.properties"
     java_security_properties_owner: root
     java_security_properties_group: root
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
     - tomcat-security
@@ -169,7 +169,7 @@
     backup=yes
   notify: 
     - restart tomcat
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
     - tomcat-security
@@ -182,7 +182,7 @@
     backup=yes
   notify:
     - restart tomcat
-  when: ansible_os_family == "Debian" and ansible_distribution_version|int >= 18 and tomcat == "tomcat9"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version']|int >= 18 and tomcat == "tomcat9"
   tags:
     - tomcat
     - tomcat-security
@@ -194,7 +194,7 @@
     line='JAVA_HOME={{ java_home }}'"
   notify: 
     - restart tomcat    
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
 
@@ -202,7 +202,7 @@
   file: path={{ tomcat_temp_directory | default("/data/tmp/tomcat-tmp") }} state=directory owner={{ tomcat_user }} group={{ tomcat_user }}
   notify:
     - restart tomcat
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
 
@@ -214,7 +214,7 @@
     backup=yes
   notify:
     - restart tomcat
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
 
@@ -226,7 +226,7 @@
     backup=yes
   notify:
     - restart tomcat
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - tomcat
 

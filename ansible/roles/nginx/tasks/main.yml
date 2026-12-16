@@ -3,9 +3,9 @@
 - name: Include OS specific variables
   include_vars: "{{ item }}"
   with_first_found:
-    - "{{ansible_distribution | lower }}-{{ansible_lsb.release}}.yml"
-    - "{{ansible_distribution | lower }}.yml"
-    - "{{ansible_os_family | lower}}.yml"
+    - "{{ansible_facts['distribution'] | lower }}-{{ansible_facts['lsb']['release']}}.yml"
+    - "{{ansible_facts['distribution'] | lower }}.yml"
+    - "{{ansible_facts['os_family'] | lower}}.yml"
 
 - name: Define nginx_user.
   set_fact:
@@ -16,32 +16,32 @@
 
 # Setup/install tasks.
 - include_tasks: setup-redhat.yml
-  when: ansible_os_family | lower == 'redhat'
+  when: ansible_facts['os_family'] | lower == 'redhat'
   tags:
     - nginx
 
 - include_tasks: setup-ubuntu.yml
-  when: ansible_distribution | lower == 'ubuntu'
+  when: ansible_facts['distribution'] | lower == 'ubuntu'
   tags:
     - nginx
 
 - include_tasks: setup-debian.yml
-  when: ansible_os_family | lower == 'debian'
+  when: ansible_facts['os_family'] | lower == 'debian'
   tags:
     - nginx
 
 - include_tasks: setup-freebsd.yml
-  when: ansible_os_family | lower == 'freebsd'
+  when: ansible_facts['os_family'] | lower == 'freebsd'
   tags:
     - nginx
 
 - include_tasks: setup-openbsd.yml
-  when: ansible_os_family | lower == 'openbsd'
+  when: ansible_facts['os_family'] | lower == 'openbsd'
   tags:
     - nginx
 
 - include_tasks: setup-archlinux.yml
-  when: ansible_os_family | lower == 'archlinux'
+  when: ansible_facts['os_family'] | lower == 'archlinux'
   tags:
     - nginx
 
@@ -49,7 +49,7 @@
   set_fact:
     nginx_extra_conf_options: "include {{ nginx_modules_path }}/*.conf;"
   when:
-    - ansible_os_family == 'Debian'
+    - ansible_facts['os_family'] == 'Debian'
     - nginx_use_modules is defined and nginx_use_modules | bool == True
   tags:
     - nginx

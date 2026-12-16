@@ -1,6 +1,6 @@
 - name: Install Postfix mail server
   apt: pkg="postfix" state=present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   register: postfix_installed
   tags:
     - postfix
@@ -12,6 +12,6 @@
     line='inet_interfaces = localhost'
   notify:
     - restart postfix
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - postfix

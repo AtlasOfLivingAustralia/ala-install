@@ -12,7 +12,7 @@
   register: mysql_installed
   notify: 
     - restart mysql
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: install mysql (Debian)
   apt:
@@ -26,7 +26,7 @@
   register: mysql_installed
   notify: 
     - restart mysql
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: set mysql variable - sql-mode
   mysql_variables: 
@@ -45,7 +45,7 @@
 - name: change root user password on first run
   mysql_user: name=root password={{ mysql_root_password | default('password') }} priv=*.*:ALL,GRANT host={{ item }}
   with_items:
-    - "{{ ansible_hostname }}"
+    - "{{ ansible_facts['hostname'] }}"
     - 127.0.0.1
     - ::1
     - localhost
@@ -54,7 +54,7 @@
   when: mysql_installed.changed
 
 - name: delete anonymous MySQL user for the host
-  mysql_user: user="" host="{{ansible_hostname}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: user="" host="{{ansible_facts['hostname']}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql-5.7
   when: mysql_installed.changed

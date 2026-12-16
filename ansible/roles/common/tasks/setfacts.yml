@@ -1,5 +1,5 @@
 - name: show ansible versions
-  debug: msg="You are using Ansible {{ ansible_version.full }} on {{ansible_os_family}}. The current supported version for ala-install is {{ supported_ansible_version.full }}."
+  debug: msg="You are using Ansible {{ ansible_version.full }} on {{ansible_facts['os_family']}}. The current supported version for ala-install is {{ supported_ansible_version.full }}."
 
 - name: set container virtualisation types where snap can't mount squashfs
   set_fact:
@@ -35,7 +35,7 @@
     use_openjdk8: false
     use_zulu8: True
     psycopg2_package: "python-psycopg2"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "14.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "14.04"
   tags:
     - setfacts
 
@@ -61,7 +61,7 @@
 #    use_openjdk8: true
 #    use_zulu8: False
     psycopg2_package: "python3-psycopg2"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "16.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "16.04"
   tags:
     - setfacts
 
@@ -71,7 +71,7 @@
     tomcat: "{{ tomcat | default('tomcat8') }}"
 #    use_openjdk8: "{{ use_openjdk8 | default('True') }}"
 #    use_openjdk11: "{{ use_openjdk11 | default('False') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "18.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "18.04"
   tags:
   - setfacts
 
@@ -103,7 +103,7 @@
 #    use_openjdk8: true
 #    use_zulu8: False
     psycopg2_package: "python3-psycopg2"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "18.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "18.04"
   tags:
     - setfacts
 
@@ -113,7 +113,7 @@
     tomcat_user: "{{ tomcat_user | default('tomcat') }}"
 #    use_openjdk8: "{{ use_openjdk8 | default('True') }}"
 #    use_openjdk11: "{{ use_openjdk11 | default('False') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "20.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "20.04"
   tags:
   - setfacts
 
@@ -144,7 +144,7 @@
 #    use_openjdk8: true
 #    use_zulu8: False
     psycopg2_package: "python3-psycopg2"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "20.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "20.04"
   tags:
     - setfacts
 
@@ -154,7 +154,7 @@
     tomcat_user: "{{ tomcat_user | default('tomcat') }}"
 #    use_openjdk8: "{{ use_openjdk8 | default('True') }}"
 #    use_openjdk11: "{{ use_openjdk11 | default('False') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "22.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "22.04"
   tags:
   - setfacts
 
@@ -182,7 +182,7 @@
     postgis_version: "{{ postgis_version | default('3') }}"
     postgis_version_folder: "{{ postgis_version_folder | default('3') }}"
     postgis_scripts_version: "{{ postgis_scripts_version | default('3.6') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "22.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "22.04"
   tags:
     - setfacts
 
@@ -190,7 +190,7 @@
   set_fact:
     tomcat: "{{ tomcat | default('tomcat10') }}"
     tomcat_user: "{{ tomcat_user | default('tomcat') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "24.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "24.04"
   tags:
   - setfacts
 
@@ -218,7 +218,7 @@
     postgis_version: "{{ postgis_version | default('3') }}"
     postgis_version_folder: "{{ postgis_version_folder | default('3') }}"
     postgis_scripts_version: "{{ postgis_scripts_version | default('3.6') }}"
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "24.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "24.04"
   tags:
     - setfacts
 
@@ -236,7 +236,7 @@
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_jvm_opts: "{{ '-XX:+UseCompactObjectHeaders' if use_compact_object_headers | default(false) | bool else '' }}"
     java_home: /usr/lib/jvm/java-25-openjdk-amd64
-  when: use_openjdk25 is defined and use_openjdk25 | bool == True and ansible_architecture != "aarch64"
+  when: use_openjdk25 is defined and use_openjdk25 | bool == True and ansible_facts['architecture'] != "aarch64"
   tags:
     - setfacts
 
@@ -245,7 +245,7 @@
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_jvm_opts: "{{ '-XX:+UseCompactObjectHeaders' if use_compact_object_headers | default(false) | bool else '' }}"
     java_home: /usr/lib/jvm/java-25-openjdk-arm64
-  when: use_openjdk25 is defined and use_openjdk25 | bool == True and ansible_architecture == "aarch64"
+  when: use_openjdk25 is defined and use_openjdk25 | bool == True and ansible_facts['architecture'] == "aarch64"
   tags:
     - setfacts
 
@@ -253,7 +253,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-21-openjdk-amd64
-  when: use_openjdk21 is defined and use_openjdk21 | bool == True and ansible_architecture != "aarch64"
+  when: use_openjdk21 is defined and use_openjdk21 | bool == True and ansible_facts['architecture'] != "aarch64"
   tags:
     - setfacts
 
@@ -261,7 +261,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-21-openjdk-arm64
-  when: use_openjdk21 is defined and use_openjdk21 | bool == True and ansible_architecture == "aarch64"
+  when: use_openjdk21 is defined and use_openjdk21 | bool == True and ansible_facts['architecture'] == "aarch64"
   tags:
     - setfacts
 
@@ -269,7 +269,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-17-openjdk-amd64
-  when: use_openjdk17 is defined and use_openjdk17 | bool == True and ansible_architecture != "aarch64"
+  when: use_openjdk17 is defined and use_openjdk17 | bool == True and ansible_facts['architecture'] != "aarch64"
   tags:
     - setfacts
 
@@ -277,7 +277,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-17-openjdk-arm64
-  when: use_openjdk17 is defined and use_openjdk17 | bool == True and ansible_architecture == "aarch64"
+  when: use_openjdk17 is defined and use_openjdk17 | bool == True and ansible_facts['architecture'] == "aarch64"
   tags:
     - setfacts
 
@@ -285,7 +285,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-11-openjdk-amd64
-  when: use_openjdk11 is defined and use_openjdk11 | bool == True and ansible_architecture != "aarch64"
+  when: use_openjdk11 is defined and use_openjdk11 | bool == True and ansible_facts['architecture'] != "aarch64"
   tags:
     - setfacts
 
@@ -293,7 +293,7 @@
   set_fact:
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_home: /usr/lib/jvm/java-11-openjdk-arm64
-  when: use_openjdk11 is defined and use_openjdk11 | bool == True and ansible_architecture == "aarch64"
+  when: use_openjdk11 is defined and use_openjdk11 | bool == True and ansible_facts['architecture'] == "aarch64"
   tags:
     - setfacts
 
@@ -302,7 +302,7 @@
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_legacy_tls: true
     java_home: /usr/lib/jvm/java-8-openjdk-amd64
-  when: use_openjdk8 is defined and use_openjdk8 | bool == True and ansible_architecture != "aarch64"
+  when: use_openjdk8 is defined and use_openjdk8 | bool == True and ansible_facts['architecture'] != "aarch64"
   tags:
     - setfacts
 
@@ -311,7 +311,7 @@
     java_security_opts: -Dlog4j2.formatMsgNoLookups=true
     java_legacy_tls: true
     java_home: /usr/lib/jvm/java-8-openjdk-arm64
-  when: use_openjdk8 is defined and use_openjdk8 | bool == True and ansible_architecture == "aarch64"
+  when: use_openjdk8 is defined and use_openjdk8 | bool == True and ansible_facts['architecture'] == "aarch64"
   tags:
     - setfacts
 

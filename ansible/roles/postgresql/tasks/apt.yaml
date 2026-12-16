@@ -1,11 +1,11 @@
 - name: install software-properties-common (Debian)
   apt: pkg=software-properties-common  state=latest update_cache=yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: install python-pycurl (Debian)
   apt: pkg="{{ pycurl_package }}" state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: install python-pip
@@ -24,26 +24,26 @@
 - name: Install pip2 when necessary
   apt:
     name: python-pip
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
 
 - name: Install python3 when necessary
   apt:
     name: python3-pip
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
 
 - name: pip psycopg2
   command: pip install psycopg2
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags: postgresql
 
 - name: pip3 psycopg2
   command: pip3 install psycopg2
-  when: ansible_python.version.major==3 and ansible_os_family == "Debian" and ansible_distribution_version is version('24.04', '<')
+  when: ansible_facts['python']['version']['major']==3 and ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version('24.04', '<')
   tags: postgresql
 
 - name: install python-software-properties (Debian)
   apt: pkg="{{ python_software_properties }}" state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: Add postgres repository key
@@ -51,15 +51,15 @@
     url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
     dest: /etc/apt/trusted.gpg.d/postgresql-archive-keyring.asc
     mode: '0644'
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: Add postgres archive repository
-  apt_repository: repo='deb http://apt-archive.postgresql.org/pub/repos/apt/ {{ansible_distribution_release}}-pgdg main' state=present
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version('22.04', '<')
+  apt_repository: repo='deb http://apt-archive.postgresql.org/pub/repos/apt/ {{ansible_facts["distribution_release"]}}-pgdg main' state=present
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version('22.04', '<')
   tags: postgresql
 
 - name: Add postgres repository
-  apt_repository: repo='deb http://apt.postgresql.org/pub/repos/apt/ {{ansible_distribution_release}}-pgdg main' state=present
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version('22.04', '>=')
+  apt_repository: repo='deb http://apt.postgresql.org/pub/repos/apt/ {{ansible_facts["distribution_release"]}}-pgdg main' state=present
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version('22.04', '>=')
   tags: postgresql

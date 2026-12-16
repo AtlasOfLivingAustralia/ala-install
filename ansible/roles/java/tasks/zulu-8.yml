@@ -8,7 +8,7 @@
     id: "B1998361219BD9C9"
   when:
     - use_zulu8 is defined and use_zulu8 | bool == True
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - java
 
@@ -19,7 +19,7 @@
     state: present
   when:
     - use_zulu8 is defined and use_zulu8 | bool == True
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - java
 
@@ -34,7 +34,7 @@
     state: latest update_cache=yes
   when:
     - use_zulu8 is defined and use_zulu8 | bool == True
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - java
 
@@ -43,7 +43,7 @@
   apt: pkg=oracle-java8-installer state=absent purge=yes
   when:
     - use_zulu8 is defined and use_zulu8 | bool == True
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - java
 
@@ -52,6 +52,6 @@
   apt: pkg=oracle-java8-set-default state=absent purge=yes
   when:
     - use_zulu8 is defined and use_zulu8 | bool == True
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - java

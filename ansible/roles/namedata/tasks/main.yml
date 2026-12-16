@@ -6,7 +6,7 @@
 
 - name: Unstall unzip (Debian only)
   apt: pkg=unzip state=present
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: ensure target directories exist [data subdirectories etc.]
   when: namedata_variant == "ala"
