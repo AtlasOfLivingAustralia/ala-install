@@ -3,7 +3,7 @@
     "title": "Blacklist for external websites",
     "description": "A list sources that should not have articles fetched from an external site. This is usually because the article is subject to controversy or is not correct for {{ orgCountry | default('Australia') }}.",
     "version": "1.0",
-    "created": "{{ ansible_date_time.date }}"
+    "created": "{{ ansible_facts['date_time']['date'] }}"
   },
   "blacklist": [
 {% if blacklist_source is defined and blacklist_source | length > 0 %}

@@ -4,7 +4,7 @@
 
 - name: detect if we need the .deb or .rpm
   set_fact:
-    package_type: "{{ 'deb' if (ansible_os_family == 'Debian') else 'rpm' }}"
+    package_type: "{{ 'deb' if (ansible_facts['os_family'] == 'Debian') else 'rpm' }}"
 
 - name: get the minor version
   set_fact:

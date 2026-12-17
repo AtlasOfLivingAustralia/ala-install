@@ -7,13 +7,13 @@
   apt:
     name: python-lxml
     state: present
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
 
 - name: Install lxml for ansible python 3
   apt:
     name: python3-lxml
     state: present
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
 
 # copy migration JAR to each node
 - name: download from maven repo 

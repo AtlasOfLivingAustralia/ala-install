@@ -3,7 +3,7 @@
   apt:
     name: python3-pip
     state: present
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts['os_family'] == 'Debian'
 
 - name: Install Docker Python library and other pip dependencies
   pip:
@@ -19,7 +19,7 @@
 - name: check/init configure swarm
   docker_swarm:
     state: present
-    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    advertise_addr: "{{ ansible_facts['default_ipv4']['address'] }}"
   register: swarm_output
   when: inventory_hostname == groups['docker_swarm_managers'][0]
 
@@ -27,9 +27,9 @@
   docker_swarm:
     state: join
     timeout: 60
-    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    advertise_addr: "{{ ansible_facts['default_ipv4']['address'] }}"
     join_token: "{{ hostvars[groups['docker_swarm_managers'][0]]['swarm_output']['swarm_facts']['JoinTokens']['Manager']}}"
-    remote_addrs: ["{{ hostvars[groups['docker_swarm_managers'][0]].ansible_default_ipv4.address }}"]
+    remote_addrs: ["{{ hostvars[groups['docker_swarm_managers'][0]].ansible_facts['default_ipv4']['address'] }}"]
   when: inventory_hostname in groups['docker_swarm_managers'] and
     inventory_hostname != groups['docker_swarm_managers'][0]
   tags:
@@ -39,9 +39,9 @@
   docker_swarm:
     state: join
     timeout: 60
-    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    advertise_addr: "{{ ansible_facts['default_ipv4']['address'] }}"
     join_token: "{{ hostvars[groups['docker_swarm_managers'][0]]['swarm_output']['swarm_facts']['JoinTokens']['Worker'] }}"
-    remote_addrs: ["{{ hostvars[groups['docker_swarm_managers'][0]].ansible_default_ipv4.address }}"]
+    remote_addrs: ["{{ hostvars[groups['docker_swarm_managers'][0]].ansible_facts['default_ipv4']['address'] }}"]
   when: inventory_hostname in groups['docker_swarm_workers']
   tags:
     - docker-swarm

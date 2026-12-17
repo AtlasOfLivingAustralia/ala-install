@@ -5,20 +5,20 @@
 - name: Gather OS Specific Variables
   include_vars: "{{ item }}"
   with_first_found:
-    - "../vars/{{ ansible_distribution }}-{{ ansible_distribution_version }}.yml"
-    - "../vars/{{ ansible_distribution }}.yml"
-    - "../vars/{{ ansible_os_family }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_version'] }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}.yml"
+    - "../vars/{{ ansible_facts['os_family'] }}.yml"
   tags: postgresql
 
 - include_tasks: ./old.yml
-  when: ansible_os_family == "RedHat" or pg_version is not defined
+  when: ansible_facts['os_family'] == "RedHat" or pg_version is not defined
   tags:
     - postgresql
     - packages
     - info
 
 - include_tasks: ./debian.yml
-  when: ansible_os_family == "Debian" and pg_version is defined
+  when: ansible_facts['os_family'] == "Debian" and pg_version is defined
   tags:
     - postgresql
     - packages

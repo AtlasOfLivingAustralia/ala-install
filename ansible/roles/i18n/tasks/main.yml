@@ -1,7 +1,7 @@
 - name: Add apt.gbif.es key and repo
   include_role: name=la-apt
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
     - i18n_package_enabled | bool == True
   tags:
     - packages
@@ -14,7 +14,7 @@
     state: latest
     update_cache: yes
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
     - i18n_package_enabled | bool == True
   tags:
     - packages
@@ -27,7 +27,7 @@
     state: absent
     update_cache: yes
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
     - i18n_package_enabled | bool == False
   tags:
     - packages

@@ -12,7 +12,7 @@
   register: mysql_installed
   notify: 
     - restart mysql
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: install mysql for ansible and python 2 (Debian)
   apt:
@@ -24,7 +24,7 @@
   tags:
     - packages
     - mysql
-  when: ansible_os_family == "Debian" and ansible_python.version.major==2
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['python']['version']['major']==2
 
 - name: install mysql for ansible and python 3 (Debian)
   apt:
@@ -36,7 +36,7 @@
   tags:
     - packages
     - mysql
-  when: ansible_os_family == "Debian" and ansible_python.version.major==3
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['python']['version']['major']==3
 
 # MySQL 8.4 (Ubuntu 26.04+) no longer loads mysql_native_password, which the
 # root password below and older JDBC drivers of the services still use.
@@ -46,7 +46,7 @@
     content: "[mysqld]\nmysql_native_password=ON\n"
     mode: "0644"
   register: mysql_native_password_cnf
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("26.04", ">=")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("26.04", ">=")
   tags:
     - mysql
 
@@ -67,7 +67,7 @@
 - name: change root user password on first run
   mysql_user: name=root password={{ mysql_root_password | default('password') }} priv=*.*:ALL,GRANT host={{ item }}
   with_items:
-    - "{{ ansible_hostname }}"
+    - "{{ ansible_facts['hostname'] }}"
     - 127.0.0.1
     - ::1
     - localhost
@@ -76,7 +76,7 @@
   when: mysql_installed.changed
 
 - name: delete anonymous MySQL user for the host
-  mysql_user: name="" host="{{ansible_hostname}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: name="" host="{{ansible_facts['hostname']}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql
   when: mysql_installed.changed

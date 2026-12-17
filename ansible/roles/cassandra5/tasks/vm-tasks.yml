@@ -11,14 +11,14 @@
     state: present
   check_mode: true
   register: cassandra_first_install
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   tags:
     - packages
     - cassandra
 
 - name: setup yum repo
   copy: src=yum/datastax.repo dest=/etc/yum.repos.d/datastax.repo
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 # Note: Ansible 1.6.x yum does not work with "with_items"
 # This is more verbose, but version safe
@@ -29,7 +29,7 @@
     - cassandra
   notify:
     - restart cassandra
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: install cassandra (Redhat)
   yum: name="{{cassandra}}" state=present
@@ -38,7 +38,7 @@
     - cassandra
   notify:
     - restart cassandra
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 ########## DEBIAN ##########
 
@@ -49,35 +49,35 @@
   check_mode: true
   ignore_errors: true
   register: cassandra_first_install
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
 
 - name: install curl (Debian)
   apt: name=curl state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
 
 - name: install wget (Debian)
   apt: name=wget state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
 
 - name: install software-properties-common (Debian)
   apt: name=software-properties-common state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
 
 - name: install python software properties (Debian)
   apt: name="{{ python_software_properties }}" state=latest
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -86,7 +86,7 @@
   apt_key:
     keyserver: "hkp://keyserver.ubuntu.com:80"
     id: "A278B781FE4B2BDA"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -95,7 +95,7 @@
 # Definitely not ideal but no way around it while we are still using cassandra
 - name: add repository keys in bulk (Debian)
   shell: 'curl https://downloads.apache.org/cassandra/KEYS | sudo apt-key add -'
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -107,7 +107,7 @@
     state: absent
     filename: "cassandra.sources"
     update_cache: false
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -119,7 +119,7 @@
     state: absent
     filename: "cassandra.sources"
     update_cache: false
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -130,7 +130,7 @@
     state: present
     filename: "cassandra.sources"
     update_cache: true
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - cassandra
@@ -142,7 +142,7 @@
     - cassandra
   notify:
     - restart cassandra
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: install Cassandra tools (Debian)
   apt: name=cassandra-tools state=latest update_cache=yes force=yes
@@ -151,7 +151,7 @@
     - cassandra
   notify:
     - restart cassandra
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 - name: create data directory for cassandra on mounted storage
   file: path="{{ data_dir }}/cassandra5" state=directory owner="{{cassandra_user}}" group="{{cassandra_user}}"
@@ -178,7 +178,7 @@
 
 - name: clean up directories that have been created by initial installation of cassandra 5
   shell: 'rm -Rf /data/cassandra5/data && rm -Rf /data/cassandra5/commitlog && rm -Rf /var/log/cassandra/* && rm -Rf /var/lib/cassandra/hints'
-  when: ansible_os_family == "Debian" and cassandra_first_install.changed | bool == True
+  when: ansible_facts['os_family'] == "Debian" and cassandra_first_install.changed | bool == True
   notify:
     - restart cassandra
   tags:

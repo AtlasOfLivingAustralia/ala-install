@@ -4,7 +4,7 @@
   shell: "swapoff --all"
   # This fails in LXC containers, see:
   # https://bugs.launchpad.net/ubuntu/+source/lxc/+bug/930652
-  when: ansible_virtualization_type != 'lxc'
+  when: ansible_facts['virtualization_type'] != 'lxc'
   tags:
     - biocache_db
 

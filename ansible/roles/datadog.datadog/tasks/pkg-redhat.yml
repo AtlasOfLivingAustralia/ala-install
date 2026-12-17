@@ -10,7 +10,7 @@
   # See https://github.com/ansible/ansible/issues/78288
   when: (not datadog_ignore_old_centos_python3_error) and
     ("{}.{}".format(ansible_version.major, ansible_version.minor) is version("2.11", operator="lt", strict=True))
-    and (ansible_pkg_mgr == "yum") and (ansible_facts.python.version.major | int >= 3)
+    and (ansible_facts['pkg_mgr'] == "yum") and (ansible_facts.python.version.major | int >= 3)
 
 - name: Find out whether to set repo_gpgcheck or not
   # We turn off repo_gpgcheck on custom repos and on RHEL/CentOS 8.1 because

@@ -15,7 +15,7 @@ families = {
   }
 }
 
-family = families[vars['ansible_os_family']]
+family = families[(vars.dig('ansible_facts', 'os_family') || vars['ansible_os_family'])]
 
 es_api_url = "http://localhost:#{vars['es_api_port']}"
 username = vars['es_api_basic_auth_username']
@@ -161,7 +161,7 @@ shared_examples 'shared::init' do |vars|
   end
 
   if vars['es_use_repository']
-    if vars['ansible_os_family'] == 'RedHat'
+    if (vars.dig('ansible_facts', 'os_family') || vars['ansible_os_family']) == 'RedHat'
       describe file("/etc/yum.repos.d/elasticsearch-#{vars['es_repo_name']}.repo") do
         it { should exist }
       end
@@ -177,7 +177,7 @@ shared_examples 'shared::init' do |vars|
         it { should_not be_enabled }
       end
     end
-    if vars['ansible_os_family'] == 'Debian'
+    if (vars.dig('ansible_facts', 'os_family') || vars['ansible_os_family']) == 'Debian'
       describe command('apt-cache policy') do
         its(:stdout) { should match /elastic.co.*\/#{Regexp.quote(vars['es_repo_name'])}\//}
         its(:stdout) { should_not match /elastic.co.*\/#{Regexp.quote(vars['es_other_repo_name'])}\//}
