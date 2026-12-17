@@ -114,6 +114,7 @@
         sort_label: "2_ws"
         is_proxy: true
         proxy_pass: "http://127.0.0.1:{{ merit_server_port }}"
+        proxy_redirect: '~*^http://(.*)$ https://$1'
   tags:
     - nginx_vhost
   when: webserver_nginx | bool 
