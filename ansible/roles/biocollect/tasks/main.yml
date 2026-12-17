@@ -139,11 +139,13 @@
         is_proxy: true
         proxy_pass: "http://127.0.0.1:{{ biocollect_server_port }}{{ biocollect_context_path }}"
         add_header: "X-Frame-Options {{ frame_options_header_value }}"
+        proxy_redirect: '~*^http://(.*)$ https://$1'
       - path: "{{ biocollect_context_path }}/download/"
         sort_label: "2_download"
         is_proxy: true
         proxy_pass: "http://127.0.0.1:{{ biocollect_server_port }}{{ biocollect_context_path }}/download/"
         add_header: "X-Frame-Options {{ frame_options_header_value }}"
+        proxy_redirect: '~*^http://(.*)$ https://$1'
       - path: "{{ biocollect_context_path | default('/') }}mobile-app"
         sort_label: "3_pwa_app"
         alias: "{{ biocollect_pwa_app_path | default('/data/biocollect/mobile-app') }}"
@@ -172,11 +174,13 @@
         sort_label: "2_tomcatproxy"
         proxy_pass: "http://127.0.0.1:{{ biocollect_server_port }}"
         add_header: "X-Frame-Options {{ frame_options_header_value }}"
+        proxy_redirect: '~*^http://(.*)$ https://$1'
       - path: "{{ biocollect_context_path }}/download/"
         sort_label: "3_download"
         is_proxy: true
         proxy_pass: "http://127.0.0.1:{{ biocollect_server_port }}{{ biocollect_context_path }}/download/"
         add_header: "X-Frame-Options {{ frame_options_header_value }}"
+        proxy_redirect: '~*^http://(.*)$ https://$1'
       - path: "{{ biocollect_context_path | default('/') }}mobile-app"
         sort_label: "4_pwa_app"
         alias: "{{ biocollect_pwa_app_path | default('/data/biocollect/mobile-app') }}"
