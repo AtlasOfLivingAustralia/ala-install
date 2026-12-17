@@ -3,7 +3,21 @@
 
 - name: "Show java version"
   debug:
-    msg: "Using java versions: java8={{ use_openjdk8 }} java11={{ use_openjdk11 }} java17={{ use_openjdk17 }} java21={{ use_openjdk21 }} java25={{ use_openjdk25 }}"
+    msg: "Using java versions: java8={{ use_openjdk8 | default(false) }} java11={{ use_openjdk11 | default(false) }} java17={{ use_openjdk17 | default(false) }} java21={{ use_openjdk21 | default(false) }} java25={{ use_openjdk25 | default(false) }}"
+  tags:
+    - java
+
+# Several service aliases of one host (hadoop, spark, pipelines...) install
+# java at the same time. Up to ansible-core 2.19 the apt module waits for the
+# lock only before it starts, so the apt-get runs that lose the race fail at
+# once: make apt-get itself wait (newer versions pass lock_timeout to it).
+- name: apt-get waits for the dpkg lock instead of failing
+  copy:
+    dest: /etc/apt/apt.conf.d/90ala-install-dpkg-lock-timeout
+    content: 'DPkg::Lock::Timeout "900";'
+    mode: "0644"
+  become: yes
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - java
 

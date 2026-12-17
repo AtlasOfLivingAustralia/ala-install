@@ -7,42 +7,28 @@
 - name: set ubuntu-14.04 variables
   set_fact:
     nginx_tls_v1_3_enabled: False
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "14.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "14.04"
   tags:
     - nginx_vhost
 
 - name: set ubuntu-16.04 variables
   set_fact:
     nginx_tls_v1_3_enabled: False
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "16.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "16.04"
   tags:
     - nginx_vhost
 
 - name: set ubuntu-18.04 variables
   set_fact:
     nginx_tls_v1_3_enabled: True
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "18.04"
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] == "18.04"
   tags:
     - nginx_vhost
 
-- name: set ubuntu-20.04 variables
+- name: set ubuntu-20.04+ variables
   set_fact:
     nginx_tls_v1_3_enabled: True
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "20.04"
-  tags:
-    - nginx_vhost
-
-- name: set ubuntu-22.04 variables
-  set_fact:
-    nginx_tls_v1_3_enabled: True
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "22.04"
-  tags:
-    - nginx_vhost
-
-- name: set ubuntu-24.04 variables
-  set_fact:
-    nginx_tls_v1_3_enabled: True
-  when: ansible_os_family == "Debian" and ansible_distribution_version == "24.04"
+  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts['distribution_version'] is version("20.04", ">=")
   tags:
     - nginx_vhost
 
@@ -52,7 +38,8 @@
 #    - nginx_vhost
 
 - name: set vhost_required
-  set_fact: vhost_required=true
+  set_fact:
+    vhost_required: true
   tags:
     - nginx_vhost
 
@@ -60,12 +47,14 @@
 #  debug: msg="Virtual Host required for hostname {{hostname}}? {{vhost_required}}"
 
 - name: check whether HTTPS is required
-  set_fact: ssl={{ ssl | default(false) }}
+  set_fact:
+    ssl: "{{ ssl | default(false) | bool }}"
   tags:
     - nginx_vhost
 
 - name: check whether we are rewriting HTTP to HTTPS
-  set_fact: force_https={{ force_https | default(false) }}
+  set_fact:
+    force_https: "{{ force_https | default(false) | bool }}"
   tags:
     - nginx_vhost
 
@@ -77,7 +66,7 @@
 
 - name: make sure required parameters are defined
   fail: msg="One or more mandatory parameters are not defined - ssl_certificate_server_dir, ssl_cert_file, ssl_key_file. If you don't want https, set ssl=false in inventory."
-  when: ssl and (ssl_key_file is undefined or ssl_cert_file is undefined or ssl_certificate_server_dir is undefined)
+  when: ssl | bool and (ssl_key_file is undefined or ssl_cert_file is undefined or ssl_certificate_server_dir is undefined)
   tags:
     - nginx_vhost
 
@@ -94,7 +83,8 @@
     - nginx_vhost
 
 - name: check whether copying HTTPS certificates from local is required
-  set_fact: copy_https_certs_from_local={{ copy_https_certs_from_local | default(false) }}
+  set_fact:
+    copy_https_certs_from_local: "{{ copy_https_certs_from_local | default(false) | bool }}"
   tags:
     - nginx_vhost
 
@@ -104,7 +94,7 @@
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_cert_file | default('') }}"
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_key_file | default('') }}"
     - "{{ssl_certificate_local_dir | default('') }}/{{ssl_chain_file | default('') }}"
-  when: ssl | bool == True and copy_https_certs_from_local and vhost_required | bool == True
+  when: ssl | bool == True and copy_https_certs_from_local | bool and vhost_required | bool == True
   notify:
    - reload nginx
   tags:
@@ -163,7 +153,7 @@
     dest: "{{ hostvars[groups['gatus'][0]]['gatus_config_dir'] | default(gatus_config_dir) }}/{{ appname }}-http.yaml"
   delegate_to: "{{ (groups['gatus'] | default([]))[0] | default(inventory_hostname) }}"
   when:
-    - use_gatus is defined and use_gatus
+    - use_gatus | default(false) | bool
     - groups['gatus'] is defined and groups['gatus'] | length > 0
   tags:
     - nginx_vhost
@@ -171,7 +161,7 @@
 
 - name: install libnginx-mod-http-auth-pam
   apt: name="libnginx-mod-http-auth-pam" state=present
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -183,7 +173,7 @@
     dest: "/etc/nginx/modules-enabled/50-mod-http-auth-pam.conf"
     mode: "{{nginx_config_file_mode}}"
     state: link
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -191,13 +181,13 @@
 
 - name: pam authentication - shadow
   command: usermod -a -G shadow www-data
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   tags:
     - nginx_vhost
 
 - name: pam authentication - pam.d
   copy: src="files/pam-nginx" dest="/etc/pam.d/nginx" owner="root" group="root" mode={{nginx_config_file_mode}}
-  when: nginx_auth_pam_shadow 
+  when: nginx_auth_pam_shadow | bool 
   notify:
    - reload nginx
   tags:
@@ -284,7 +274,7 @@
   template:
     src: "fragment_02_upstream.j2"
     dest: "{{nginx_conf_dir}}/conf.d/http_02_upstream_{{ hostname }}_127.0.0.1_{{ tomcat_server_port | default('8080', True) }}.conf"
-  when: vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy and item.proxy_pass is defined
+  when: vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy | bool and item.proxy_pass is defined
   with_items:
     - "{{ nginx_paths }}"
   notify:
@@ -583,7 +573,8 @@
     - nginx_vhost
 
 - name: check whether we need a default vhost for Amazon load balancer health checks
-  set_fact: aws_elb_healthcheck_default={{ aws_elb_healthcheck_default | default(false) }}
+  set_fact:
+    aws_elb_healthcheck_default: "{{ aws_elb_healthcheck_default | default(false) | bool }}"
   tags:
     - nginx_vhost
 

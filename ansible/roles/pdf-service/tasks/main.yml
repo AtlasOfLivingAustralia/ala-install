@@ -24,7 +24,7 @@
   apt: pkg=docker.io update_cache=yes state=latest
   tags:
     - docker
-  when: use_docker
+  when: use_docker | bool
 
 
 - name: enable docker to run on startup and start it
@@ -34,7 +34,7 @@
     state: started
   tags:
     - docker
-  when: use_docker
+  when: use_docker | bool
 
 
 - apt_repository:
@@ -42,7 +42,7 @@
     state: present
   tags:
     - libreoffice
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: install libreoffice when not using a docker container
   apt:
@@ -56,7 +56,7 @@
     install_recommends: no
   tags:
     - libreoffice
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: ensure target directories exist [data subdirectories etc.]
   file: path={{item}} state=directory owner='{{ pdf_user }}' group='{{ pdf_user }}'
@@ -68,7 +68,7 @@
     - "{{config_dir}}"
   tags:
     - pdf-service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: Install java
   include_role:
@@ -76,7 +76,7 @@
   tags:
     - service
     - pdf-service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: "Create {{service_name}} config file"
   template:
@@ -85,7 +85,7 @@
   register: service
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: "Create {{service_name}} service file"
   template:
@@ -94,7 +94,7 @@
   register: service
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: "Reload services"
   systemd:
@@ -102,7 +102,7 @@
     daemon-reload: yes
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: "Enable service"
   systemd:
@@ -110,7 +110,7 @@
     enabled: true
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 - name: Install dependencies
   apt:
@@ -119,7 +119,7 @@
     state: present
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 
 - name: "Download {{service_name}} JAR"
@@ -139,7 +139,7 @@
   notify: "restart service"
   tags:
     - service
-  when: not use_docker
+  when: not use_docker | bool
 
 #
 # webserver virtual host configuration

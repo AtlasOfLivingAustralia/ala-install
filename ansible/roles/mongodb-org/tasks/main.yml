@@ -19,9 +19,9 @@
 
 - name: Add mongodb.org repo
   apt_repository:
-    repo: deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu {{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }} multiverse
+    repo: deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu {{ ansible_facts['distribution_release'] }}/mongodb-org/{{ mongodb_version }} multiverse
     state: present
-  when: mongodb_version is version('3.4', '!=') or ansible_distribution_release != 'bionic'
+  when: mongodb_version is version('3.4', '!=') or ansible_facts['distribution_release'] != 'bionic'
   tags:
     - mongodb-org
     - apt
@@ -30,7 +30,7 @@
   apt_repository:
     repo: deb [ arch=amd64 ] https://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/{{ mongodb_version }} multiverse
     state: present
-  when: mongodb_version is version('3.4', '==') and ansible_distribution_release == 'bionic' or mongodb_version is version('3.6', '==') and ansible_distribution_release == 'bionic'
+  when: mongodb_version is version('3.4', '==') and ansible_facts['distribution_release'] == 'bionic' or mongodb_version is version('3.6', '==') and ansible_facts['distribution_release'] == 'bionic'
   tags:
     - mongodb-org
     - apt
@@ -39,36 +39,36 @@
   apt:
     name: ['mongodb-org-shell', 'mongodb-org-tools' ]
   tags: mongodb-org-client
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", "<")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", "<")
 
 - name: Install mongodb.org packages and related (ubuntu < 22)
   apt:
     name: ['mongodb-org-shell', 'mongodb-org-server', 'mongodb-org-tools' ]
   tags: mongodb-org
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", "<")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", "<")
 
 - name: Install mongodb.org client package (ubuntu >= 22)
   apt:
     name: ['mongodb-mongosh']
   tags: mongodb-org-client
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", ">=")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", ">=")
 
 
 - name: Install mongodb.org packages and related (ubuntu >= 22)
   apt:
     name: ['mongodb-mongosh', 'mongodb-org-server']
   tags: mongodb-org
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", ">=")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", ">=")
 
 - name: Install pip2 when necessary
   apt:
     name: python-pip
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
 
 - name: Install python3 when necessary
   apt:
     name: python3-pip
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
 
 # https://github.com/ansible/ansible/issues/36585
 - name: force systemd to reread configs
@@ -90,7 +90,7 @@
 
 - name: Restart mongod
   service: name=mongod state=restarted daemon-reload=true enabled="yes"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     mongodb-org
     mongodb-org-restart
@@ -99,18 +99,18 @@
   apt:
     name: python-pymongo
     state: absent
-  when: (ansible_distribution == 'Ubuntu' and ansible_distribution_major_version|int < 24) or ansible_distribution != 'Ubuntu'
+  when: (ansible_facts['distribution'] == 'Ubuntu' and ansible_facts['distribution_major_version']|int < 24) or ansible_facts['distribution'] != 'Ubuntu'
   tags: mongodb-org
 
 - name: Install pip python-pymongo package for ubuntu < 22.04
   pip:
     name: pymongo==3.12.2
   tags: mongodb-org
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", "<")
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", "<")
 
 - name: Install pip python-pymongo package for ubuntu >= 22.04
-  shell: python3 -m pip install pymongo==4.13.2 {{ '--break-system-packages' if ansible_distribution_version is version('24.04', '>=') else '' }}
-  when: ansible_os_family == "Debian" and ansible_distribution_version is version("22.04", ">=")
+  shell: python3 -m pip install pymongo==4.13.2 {{ '--break-system-packages' if ansible_facts['distribution_version'] is version('24.04', '>=') else '' }}
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("22.04", ">=")
   tags: mongodb-org
 
 - name: Enable service mongod
@@ -124,7 +124,7 @@
 # https://github.com/ansible/ansible/issues/33832
 - name: Check if some admin user is already configured (mongosh or mongo)
   shell: >
-    {{ ('/usr/bin/mongosh' if ansible_distribution_version is version('22.04', '>=') else '/usr/bin/mongo') }}
+    {{ ('/usr/bin/mongosh' if ansible_facts['distribution_version'] is version('22.04', '>=') else '/usr/bin/mongo') }}
     --eval 'db.getUsers()' admin
   ignore_errors: true
   register: get_mongo_admin_users
@@ -167,4 +167,4 @@
   tags:
     mongodb-org
     mongodb-org-restart
-  when: not mongo_cluster_enabled
+  when: not mongo_cluster_enabled | bool

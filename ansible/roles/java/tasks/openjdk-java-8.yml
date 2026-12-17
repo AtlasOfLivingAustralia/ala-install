@@ -10,9 +10,10 @@
     pkg: 
      - ca-certificates
      - "{{ java_package }}"
+    lock_timeout: 900   # ansible-core 2.20+ passes it to apt-get as DPkg::Lock::Timeout
     state: latest
     update_cache: yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - java
 
@@ -21,13 +22,13 @@
 - name: Remove Oracle Java 8 (using OpenJDK8 instead)
   become: yes
   apt: pkg=oracle-java8-installer state=absent purge=yes
-  when: ansible_os_family == "Debian" and use_openjdk8 is defined and use_openjdk8
+  when: ansible_facts['os_family'] == "Debian" and use_openjdk8 is defined and use_openjdk8 | bool
   tags:
     - java
 
 - name: Remove Oracle Java 8 as default JDK
   become: yes
   apt: pkg=oracle-java8-set-default state=absent purge=yes
-  when: ansible_os_family == "Debian" and use_openjdk8 is defined and use_openjdk8
+  when: ansible_facts['os_family'] == "Debian" and use_openjdk8 is defined and use_openjdk8 | bool
   tags:
     - java

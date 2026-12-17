@@ -1,0 +1,15 @@
+# Generated inventories give hadoop and spark as quoted dict literals, e.g.
+#   hadoop = "{'data_dir': '{{hadoop_data_dir}}', ...}"
+# ansible-core up to 2.18 turned the templated string into a dict by itself;
+# 2.19+ keeps it a string, so hadoop.data_dir fails. Parse it once here.
+- name: hadoop settings as a dict
+  set_fact:
+    hadoop: "{{ hadoop | from_yaml }}"
+  when: hadoop is defined and hadoop is string
+  tags: always
+
+- name: spark settings as a dict
+  set_fact:
+    spark: "{{ spark | from_yaml }}"
+  when: spark is defined and spark is string
+  tags: always

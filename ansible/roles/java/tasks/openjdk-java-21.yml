@@ -12,7 +12,11 @@
     pkg:
     - ca-certificates
     - "{{ java_package }}"
+    lock_timeout: 900   # ansible-core 2.20+ passes it to apt-get as DPkg::Lock::Timeout
     state: latest
-  when: ansible_os_family == "Debian"
+    # the java role may run before common, which updates the apt cache
+    update_cache: yes
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - java

@@ -46,7 +46,7 @@
     "{{ cas_services_db | default('cas-service-registry' ) }}" --quiet < "{{data_dir}}/cas-management/oidc-keys/add-key.js"
   tags:
     - oidc_keys_add
-  when: ansible_distribution_version is version('22.04', '<') and deployment_type == 'vm'
+  when: ansible_facts['distribution_version'] is version('22.04', '<') and deployment_type == 'vm'
 
 - name: insert clientId/clientSecret in service mongo db for {{ name }} via shell (ubuntu >= 22.04)
   shell: >
@@ -55,7 +55,7 @@
     "{{ cas_services_db | default('cas-service-registry' ) }}" --quiet < "{{data_dir}}/cas-management/oidc-keys/add-key.js"
   tags:
     - oidc_keys_add
-  when: ansible_distribution_version is version('22.04', '>=') and deployment_type == 'vm'
+  when: ansible_facts['distribution_version'] is version('22.04', '>=') and deployment_type == 'vm'
 
 - name: Create and run mongo-oidc-script docker service
   # warn in mongo >= 6 use mongosh instead

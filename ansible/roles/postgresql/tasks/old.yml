@@ -2,9 +2,9 @@
 - name: Gather OS Specific Variables
   include_vars: "{{ item }}"
   with_first_found:
-    - "../vars/{{ ansible_distribution }}-{{ ansible_distribution_version }}.yml"
-    - "../vars/{{ ansible_distribution }}.yml"
-    - "../vars/{{ ansible_os_family }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_version'] }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}.yml"
+    - "../vars/{{ ansible_facts['os_family'] }}.yml"
   tags: postgresql
 
 - debug:
@@ -34,7 +34,7 @@
   register: postgresql_installed
   notify:
     - restart postgresql
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
 
 # Note: postgis is required to get the "shp2pgsql" binary, which is missing from postgres-9.6-postgis-2.4
 # Not pulling in recommended packages as that would pull in postgres-10, where we want to use postgres-9.6 at this point
@@ -49,7 +49,7 @@
   yum: name="http://yum.postgresql.org/9.3/redhat/rhel-6-x86_64/pgdg-centos93-9.3-1.noarch.rpm" state="present"
   tags:
     - postgresql
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
   # TODO: This assumes Centos 6.4.  Add centos 5,7 variants, rhel variants?
 - name: install postgres (RedHat)
@@ -64,26 +64,26 @@
   register: postgresql_installed
   notify:
     - restart postgresql
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: initdb if doesn't exist (RedHat)
   command: "service {{ postgresql_service }} initdb"
   args:
     creates: /var/lib/pgsql/9.3/data/postgresql.conf # Could have used any file here, this may not be the best choice
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   tags: postgresql
 
 - name: enable host md5 auth (RedHat)
   lineinfile: dest="/var/lib/pgsql/9.3/data/pg_hba.conf" backrefs="yes" regexp="host    all             all             127.0.0.1/32            ident" line="host    all             all             127.0.0.1/32            md5"
   when:
-    - ansible_os_family == "RedHat"
-    - not is_vagrant
+    - ansible_facts['os_family'] == "RedHat"
+    - not is_vagrant | bool
   notify: restart postgresql
   tags: postgresql
 
 - name: enable host md5 auth (RedHat)
   lineinfile: dest="/var/lib/pgsql/9.3/data/pg_hba.conf" backrefs="yes" regexp="host    all             all             ::1/128                 ident" line="host    all             all             ::1/128            md5"
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
   notify: restart postgresql
   tags: postgresql
 
@@ -113,12 +113,12 @@
 
 - name: install libpq-dev (Debian)
   apt: pkg="libpq-dev" state="present" update_cache="yes"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: install python-psycopg2 (Debian)
   apt: pkg="python-psycopg2" state="present" update_cache="yes"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags: postgresql
 
 - name: start postgresql and configure to startup automatically

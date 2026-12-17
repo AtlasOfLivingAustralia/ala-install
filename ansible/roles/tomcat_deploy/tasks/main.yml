@@ -2,16 +2,16 @@
 - set_fact: vhost={{ hostname.find(':') == -1 and hostname.find('localhost') == -1 and hostname.find('127.0.0.1') == -1 }}
 
 - set_fact: war_filename="ROOT" log_filename={{ log_filename | default(artifactId) }}
-  when: root_app
+  when: root_app | bool
 
 - set_fact: war_filename="{{ context_path.replace('/', '') }}" log_filename={{ log_filename | default(context_path.replace('/', '')) }}
-  when: not root_app
+  when: not root_app | bool
 
 - set_fact: tomcat_deploy_dir="{{ tomcat_dir }}/webapps"
-  when: not vhost
+  when: not vhost is truthy
 
 - set_fact: tomcat_deploy_dir="{{ tomcat_dir }}/webapps-{{hostname }}"
-  when: vhost
+  when: vhost is truthy
 
 - debug: msg="war_filename is {{ war_filename }}; tomcat_deploy_dir is {{ tomcat_deploy_dir }}; log_filename is {{ log_filename }}"
 
@@ -19,23 +19,23 @@
   apt:
     name: python-lxml
     state: present
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
 
 - name: Install lxml for ansible python 3
   apt:
     name: python3-lxml
     state: present
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
 
 - name: create tomcat vhost
   tomcat_vhost: name="{{ hostname }}" remote_ip_valve="{{tomcat_enable_remote_ip_valve | default(false)}}" remote_internal_proxies="{{tomcat_remote_internal_proxies | default(None)}}" tomcat_conf_dir="{{ tomcat_conf_dir }}"
-  when: vhost
+  when: vhost is truthy
   notify:
     - restart tomcat
 
 - name: ensure tomcat vhost webapps directory exists if necessary
   file: path="{{ tomcat_deploy_dir }}" state=directory owner={{tomcat_user}} group={{tomcat_user}}
-  when: vhost
+  when: vhost is truthy
   notify:
     - restart tomcat
 
@@ -44,7 +44,7 @@
   register: war_exist
 
 - name: back up existing war file
-  copy: src={{ tomcat_deploy_dir }}/{{ war_filename }}.war dest="{{ backup_dir | default('/data') }}/{{ war_filename }}_{{ansible_date_time.iso8601}}.war" remote_src=True
+  copy: src={{ tomcat_deploy_dir }}/{{ war_filename }}.war dest="{{ backup_dir | default('/data') }}/{{ war_filename }}_{{ansible_facts['date_time']['iso8601']}}.war" remote_src=True
   when: war_exist.stat.exists == True
 
 - name: check if a log file exists
@@ -52,7 +52,7 @@
   register: log_exist
 
 - name: back up tomcat log file
-  copy: src={{ tomcat_log_dir }}/{{ log_filename }}.log dest="{{ tomcat_log_dir }}/{{ log_filename }}.log.{{ ansible_date_time.iso8601 }}" remote_src=True
+  copy: src={{ tomcat_log_dir }}/{{ log_filename }}.log dest="{{ tomcat_log_dir }}/{{ log_filename }}.log.{{ ansible_facts['date_time']['iso8601'] }}" remote_src=True
   when: log_exist.stat.exists == True
   
 - name: remove existing webapp (to ensure a clean redeployment)

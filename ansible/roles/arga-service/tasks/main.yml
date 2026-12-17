@@ -58,7 +58,7 @@
   with_items:
     - docker-ce
     - docker-ce-cli
-    - docker-compose
+    - docker-compose-plugin
     - containerd.io
   #when: use_docker
   tags:
@@ -114,7 +114,7 @@
     name: java
   tags:
     - arga-service
-  when: use_docker
+  when: use_docker | bool
 
 - name: add nginx vhost if configured
   include_role:
@@ -151,8 +151,9 @@
     # - docker-compose.prod.yml
 
 # use files parameter to use multiple docker-compose.yml files
+# (docker_compose, for compose v1, left community.docker in 4.0.0)
 - name: deploy Docker Compose stack
-  community.docker.docker_compose:
+  community.docker.docker_compose_v2:
     project_src: "{{ solr_docker_dir }}"
     files:
       - docker-compose.yml

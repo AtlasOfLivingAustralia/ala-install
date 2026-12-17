@@ -5,7 +5,7 @@
 - name: stop web2py
   shell: "service web2py stop"
   ignore_errors: yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - web2py
 
@@ -14,7 +14,7 @@
   args:
     chdir: "{{web2pyDir}}"
   ignore_errors: yes
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - web2py
 
@@ -39,18 +39,18 @@
 
 - name: copy daemon file
   action: copy src=web2py dest=/etc/init.d/web2py mode="u=rx,g=r"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - web2py
 
 - name: install web2py as daemon
   shell: "update-rc.d web2py defaults"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - web2py
 
 - name: start web2py as daemon
   shell: "/etc/init.d/web2py start"
-  when: ansible_os_family == "Debian"
+  when: ansible_facts['os_family'] == "Debian"
   tags:
     - web2py

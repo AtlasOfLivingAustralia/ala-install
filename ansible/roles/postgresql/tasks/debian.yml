@@ -1,9 +1,9 @@
 - name: Gather OS Specific Variables
   include_vars: "{{ item }}"
   with_first_found:
-    - "../vars/{{ ansible_distribution }}-{{ ansible_distribution_version }}.yml"
-    - "../vars/{{ ansible_distribution }}.yml"
-    - "../vars/{{ ansible_os_family }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_version'] }}.yml"
+    - "../vars/{{ ansible_facts['distribution'] }}.yml"
+    - "../vars/{{ ansible_facts['os_family'] }}.yml"
   tags: postgresql
 
 - include_tasks: apt.yaml
@@ -13,7 +13,7 @@
 
 - name: Set postgis package names
   set_fact:
-    postgresql_packages: "{{ postgresql_packages + [ 'postgresql-{{pg_version}}-postgis-{{postgis_version}}', 'postgresql-{{pg_version}}-postgis-{{postgis_version}}-scripts', 'gdal-bin' ] }}"
+    postgresql_packages: "{{ postgresql_packages + [ 'postgresql-' ~ pg_version ~ '-postgis-' ~ postgis_version, 'postgresql-' ~ pg_version ~ '-postgis-' ~ postgis_version ~ '-scripts', 'gdal-bin' ] }}"
   when: postgis_version is defined and install_postgis | bool == True
   tags: postgresql
 

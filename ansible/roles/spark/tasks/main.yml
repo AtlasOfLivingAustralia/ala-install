@@ -1,3 +1,5 @@
+- import_tasks: ../../common/tasks/hadoop-spark-dicts.yml
+
 - name: Create service account for Spark
   user: 
     name: "{{ spark.user }}"
@@ -5,6 +7,11 @@
     generate_ssh_key: yes
     shell: "{{ spark.user_shell }}"
     state: present
+  # several service aliases of one host create the same user at once
+  register: spark_service_account
+  until: spark_service_account is succeeded
+  retries: 5
+  delay: 5
   tags: "spark"
 
 - name: Upload SSH Key for user
@@ -155,7 +162,7 @@
     src: java_home.sh.j2
     dest: /etc/profile.d/java_home.sh
     mode: 0644
-  when: java_home is defined and java_home
+  when: java_home is defined and java_home | default('', true) | length > 0
   tags: "spark"
 
 - name: run on master

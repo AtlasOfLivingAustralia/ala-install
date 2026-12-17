@@ -34,18 +34,18 @@
   apt_key: url="https://artifacts.elastic.co/GPG-KEY-elasticsearch" state=present
   notify: elasticsearch restart
   when: 
-    - modern_elasticsearch_version
+    - modern_elasticsearch_version | bool
 
 - name: add elastic 7 apt source list (modern)
   copy: content="deb https://artifacts.elastic.co/packages/7.x/apt stable main" dest="/etc/apt/sources.list.d/elastic-7.x.list"
   notify: elasticsearch restart
   when: 
-    - modern_elasticsearch_version
+    - modern_elasticsearch_version | bool
 
 - name: elasticsearch-install | Install Elasticsearch (modern)
   apt: name="elasticsearch" state=latest
   when: 
-    - modern_elasticsearch_version
+    - modern_elasticsearch_version | bool
 
 - name: elasticsearch-install | Setup passlib
   apt: pkg=python3-passlib

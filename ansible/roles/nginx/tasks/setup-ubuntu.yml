@@ -20,6 +20,8 @@
     state: absent
   loop:
     - ABF5BD827BD9BF62
+  # Ubuntu 26.04 no longer ships apt-key, nor a global keyring to clean
+  when: ansible_facts['distribution_version'] is version('26.04', '<')
   ignore_errors: yes
 
 - name: Update APT cache after cleanup

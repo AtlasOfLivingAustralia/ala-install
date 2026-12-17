@@ -12,7 +12,7 @@
   register: mysql_installed
   notify: 
     - restart mysql
-  when: ansible_os_family == "RedHat"
+  when: ansible_facts['os_family'] == "RedHat"
 
 - name: install mysql for ansible and python 2 (Debian)
   apt:
@@ -24,7 +24,7 @@
   tags:
     - packages
     - mysql
-  when: ansible_os_family == "Debian" and ansible_python.version.major==2
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['python']['version']['major']==2
 
 - name: install mysql for ansible and python 3 (Debian)
   apt:
@@ -36,7 +36,27 @@
   tags:
     - packages
     - mysql
-  when: ansible_os_family == "Debian" and ansible_python.version.major==3
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['python']['version']['major']==3
+
+# MySQL 8.4 (Ubuntu 26.04+) no longer loads mysql_native_password, which the
+# root password below and older JDBC drivers of the services still use.
+- name: keep mysql_native_password available on MySQL 8.4+ (Ubuntu 26.04+)
+  copy:
+    dest: /etc/mysql/mysql.conf.d/zz-mysql-native-password.cnf
+    content: "[mysqld]\nmysql_native_password=ON\n"
+    mode: "0644"
+  register: mysql_native_password_cnf
+  when: ansible_facts['os_family'] == "Debian" and ansible_facts['distribution_version'] is version("26.04", ">=")
+  tags:
+    - mysql
+
+- name: restart mysql to load mysql_native_password
+  service:
+    name: "{{ mysql_service }}"
+    state: restarted
+  when: mysql_native_password_cnf is changed
+  tags:
+    - mysql
 
 - name: warn about using the default root user password
   debug: msg="You are installing MySQL with a default root password of 'password'. Are you sure you want to do that? Specify a real password in your inventory file using the variable mysql_root_password."
@@ -47,7 +67,7 @@
 - name: change root user password on first run
   mysql_user: name=root password={{ mysql_root_password | default('password') }} priv=*.*:ALL,GRANT host={{ item }}
   with_items:
-    - "{{ ansible_hostname }}"
+    - "{{ ansible_facts['hostname'] }}"
     - 127.0.0.1
     - ::1
     - localhost
@@ -56,13 +76,13 @@
   when: mysql_installed.changed
 
 - name: delete anonymous MySQL user for the host
-  mysql_user: user="" host="{{ansible_hostname}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: name="" host="{{ansible_facts['hostname']}}" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql
   when: mysql_installed.changed
 
 - name: delete anyonmous MySQL user for localhost
-  mysql_user: user="" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
+  mysql_user: name="" login_user="root" login_password={{ mysql_root_password | default('password') }} state="absent"
   tags:
     - mysql
   when: mysql_installed.changed

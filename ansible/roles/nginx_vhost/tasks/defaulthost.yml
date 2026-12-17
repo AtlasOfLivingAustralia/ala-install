@@ -1,5 +1,6 @@
 - name: check whether we need a default vhost for ala
-  set_fact: ala_default_vhost=True
+  set_fact:
+    ala_default_vhost: true
   when: aws_elb_healthcheck_default | bool == True or nginx_default_vhost_required | bool == True
   tags:
     - nginx_vhost
@@ -46,7 +47,7 @@
     src: "fragment_02_upstream.j2"
     dest: "{{nginx_conf_dir}}/conf.d/http_02_upstream_ala_default_{{ hostname }}_127.0.0.1_{{ tomcat_server_port | default('8080', True) }}.conf"
     mode: "{{nginx_config_file_mode}}"
-  when: ala_default_vhost | bool == True and vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy and item.proxy_pass is defined
+  when: ala_default_vhost | bool == True and vhost_required | bool == True and nginx_load_balancing | bool == true and item.is_proxy | bool and item.proxy_pass is defined
   with_items:
     - "{{ nginx_paths }}"
   notify:
@@ -82,7 +83,7 @@
     mode: "{{nginx_config_file_mode}}"
   with_items:
     - "{{ nginx_paths }}"
-  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths and not nginx_vhost_fast_mode | bool
+  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths | default('', true) | length > 0 and not nginx_vhost_fast_mode | bool
   tags:
     - nginx_vhost
 
@@ -93,7 +94,7 @@
     mode: "{{nginx_config_file_mode}}"
   with_items:
     - "{{ nginx_paths }}"
-  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths and not nginx_vhost_fast_mode | bool
+  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths | default('', true) | length > 0 and not nginx_vhost_fast_mode | bool
   tags:
     - nginx_vhost
 
@@ -104,7 +105,7 @@
     mode: "{{nginx_config_file_mode}}"
   with_items:
     - "{{ nginx_paths }}"
-  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths and not nginx_vhost_fast_mode | bool
+  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths | default('', true) | length > 0 and not nginx_vhost_fast_mode | bool
   tags:
     - nginx_vhost
 
@@ -115,7 +116,7 @@
     mode: "{{nginx_config_file_mode}}"
   with_items:
     - "{{ nginx_paths }}"
-  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths and not nginx_vhost_fast_mode | bool
+  when: ala_default_vhost  | bool == True and vhost_required | bool == True and ala_default_vhost_include_paths | default('', true) | length > 0 and not nginx_vhost_fast_mode | bool
   tags:
     - nginx_vhost
 

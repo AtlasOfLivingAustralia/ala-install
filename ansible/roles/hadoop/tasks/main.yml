@@ -1,4 +1,6 @@
 ---
+- import_tasks: ../../common/tasks/hadoop-spark-dicts.yml
+
 - name: ensure tar, unzip, ssh is present
   package:
     name: "{{ item }}"
@@ -13,7 +15,7 @@
 - name: set java home for ARM architecture
   set_fact:
     java_home: "/usr/lib/jvm/java-8-openjdk-arm64"
-  when: ansible_architecture == "aarch64"
+  when: ansible_facts['architecture'] == "aarch64"
   tags: "hadoop"
 
 - name: Check for existing installation
@@ -34,6 +36,11 @@
     shell: "{{ hadoop.user_shell }}"
     generate_ssh_key: yes
     state: present
+  # several service aliases of one host create the same user at once
+  register: hdfs_service_account
+  until: hdfs_service_account is succeeded
+  retries: 5
+  delay: 5
   when: not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
@@ -233,7 +240,7 @@
     group: "{{ hadoop.user }}"
     create: yes
   become: true
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 # Environment setup.
@@ -252,7 +259,7 @@
     src: java_home.sh.j2
     dest: /etc/profile.d/java_home.sh
     mode: 0777
-  when: java_home is defined and java_home and not hadoop_pre_installed.stat.exists
+  when: java_home is defined and java_home | default('', true) | length > 0 and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 # TODO this should be ran for existing installs
@@ -262,7 +269,7 @@
     chdir: "{{ hadoop_install_dir }}"
   become: yes
   become_user: "{{ hadoop.user }}"
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"
 
 - name: run on master
@@ -271,5 +278,5 @@
     chdir: "{{ hadoop_install_dir }}"
   become_user: "{{ hadoop.user }}"
   become: yes
-  when: is_master and not hadoop_pre_installed.stat.exists
+  when: is_master | bool and not hadoop_pre_installed.stat.exists
   tags: "hadoop"

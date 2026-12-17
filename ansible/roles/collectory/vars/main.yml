@@ -8,10 +8,14 @@ collectory_service_system_user: "collectory"
 artifactId: "{{ collectory_app | default('generic-collectory') }}"
 
 groupId: "{{ collectory_group_id | default('au.org.ala') }}"
-# collectory does not need a value for classifier
-classifier: "{{ collectory_classifier | default('') }}"
+# the war in tomcat up to Tomcat 9, the -exec.jar as a service from Tomcat 10 on
+packaging: "{{ collectory_packaging | default('jar' if tomcat_jakarta | default(false) | bool else 'war') }}"
 
-packaging: "{{ collectory_packaging | default('war') }}"
+# the executable jar ALA publishes: collectory-<v>.jar up to 6.2, collectory-<v>-exec.jar from 6.3.0
+classifier: "{{ collectory_classifier | default('exec' if packaging == 'jar' and (version is not match('^[0-9]') or version is version('6.3.0', '>=')) else '') }}"
+
+# the port nginx proxies to: tomcat's, or the service's own as an exec jar
+collectory_server_port: "{{ collectory_tomcat_server_port | default(exec_jar_ports.collectory if exec_jar | default(false) | bool else '8080', true) }}"
 
 version: "{{ collectory_version | default('LATEST') }}"
 

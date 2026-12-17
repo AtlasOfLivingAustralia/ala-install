@@ -18,7 +18,7 @@
   become: true
 
 - file: src="{{data_dir}}" dest=/data state=link
-  when: symlink_to_data_dir is defined and symlink_to_data_dir
+  when: symlink_to_data_dir is defined and symlink_to_data_dir | bool
   tags: common
 
 - stat: path="{{ data_dir }}"
@@ -36,7 +36,7 @@
 - name: apt-get update (Debian)
   apt: update_cache=yes
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
     - (deployment_type | default('vm')) != 'container'
   tags:
     - common

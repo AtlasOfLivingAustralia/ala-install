@@ -12,7 +12,7 @@
   apt:
     name: python-lxml
     state: present
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags:
   - service
 
@@ -20,7 +20,7 @@
   apt:
     name: python3-lxml
     state: present
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
   tags:
   - service
 
@@ -106,7 +106,7 @@
     mode: u=rwx,g=rx,o=rx
     owner: "{{ service_owner | default(service_name) }}"
     group: "{{ service_group | default(service_name) }}"
-  when: use_log4j
+  when: use_log4j | bool
   notify: "restart {{service_name}}"
   tags:
     - service
@@ -118,7 +118,7 @@
     mode: u=rwx,g=rx,o=rx
     owner: "{{ service_owner | default(service_name) }}"
     group: "{{ service_group | default(service_name) }}"
-  when: use_logback
+  when: use_logback | bool
   notify: "restart {{service_name}}"
   tags:
     - service

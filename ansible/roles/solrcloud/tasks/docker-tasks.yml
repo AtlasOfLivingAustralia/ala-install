@@ -167,7 +167,7 @@
           - "[CONNECTED] == true"
   loop: "{{ zookeeper_servers_plain_l }}"
   run_once: true
-  when: use_gatus is defined and use_gatus
+  when: use_gatus | default(false) | bool
   tags:
     - gatus
     - zookeeper
@@ -184,7 +184,7 @@
           - "[STATUS] == 200"
   loop: "{{ solr_servers_plain_l }}"
   run_once: true
-  when: use_gatus is defined and use_gatus
+  when: use_gatus | default(false) | bool
   tags:
     - gatus
     - solrcloud

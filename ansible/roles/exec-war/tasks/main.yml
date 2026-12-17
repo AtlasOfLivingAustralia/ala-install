@@ -15,7 +15,7 @@
   apt:
     name: python-lxml
     state: present
-  when: ansible_python.version.major==2
+  when: ansible_facts['python']['version']['major']==2
   tags:
   - service
 
@@ -23,7 +23,7 @@
   apt:
     name: python3-lxml
     state: present
-  when: ansible_python.version.major==3
+  when: ansible_facts['python']['version']['major']==3
   tags:
   - service
 
@@ -92,7 +92,7 @@
     owner: "{{ service_owner | default(service_name) }}"
     group: "{{ service_group | default(service_name) }}"
   notify: "restart {{service_name}}"
-  when: datadog_java_apm_enabled is defined and datadog_java_apm_enabled
+  when: datadog_java_apm_enabled is defined and datadog_java_apm_enabled | bool
   tags:
   - datadog
   - service
@@ -101,7 +101,7 @@
   ansible.builtin.file:
     path: "/opt/atlas/{{service_name}}/dd-java-agent.jar"
     state: absent
-  when: datadog_java_apm_enabled is not defined or not datadog_java_apm_enabled
+  when: datadog_java_apm_enabled is not defined or not datadog_java_apm_enabled | bool
   tags:
   - datadog
   - service

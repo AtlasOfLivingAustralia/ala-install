@@ -44,7 +44,7 @@
     owner: jenkins
     group: jenkins
     mode: '0755'
-  when: is_master
+  when: is_master | bool
   with_items: "{{ (role_path + '/templates/jenkins/jobs/*/*.j2') | fileglob}}"
   tags:
     - pipelines_jenkins
@@ -59,7 +59,7 @@
     mode: '0644'
     # Only install this template if not exists, so this allows not to lost custom customizations in some job
     force: "{{ pipelines_jenkins_update_existing_jobs | default('no') }}"
-  when: is_master
+  when: is_master | bool
   with_items: "{{ (role_path + '/templates/jenkins/jobs/*/*.j2') | fileglob}}"
   tags:
     - pipelines_jenkins
@@ -67,7 +67,7 @@
 
 - name: Copy scriptApprovals to Jenkins if not extis
   copy: src=scriptApprovals.xml dest=/var/lib/jenkins/scriptApproval.xml owner="jenkins" group="jenkins" mode=0644 force=no
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_jobs
@@ -79,7 +79,7 @@
     shell: "/bin/bash"
     generate_ssh_key: yes
     state: present
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -93,7 +93,7 @@
     mode: 0700
   become: yes
   become_user: "jenkins"
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -107,7 +107,7 @@
     mode: 0600
   become: yes
   become_user: "jenkins"
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -121,7 +121,7 @@
     mode: 0700
   become: yes
   become_user: "jenkins"
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -135,7 +135,7 @@
     mode: 0600
   become: yes
   become_user: "jenkins"
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -147,7 +147,7 @@
     owner: "jenkins"
     group: "jenkins"
     mode: 0600
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -159,7 +159,7 @@
     owner: "jenkins"
     group: "jenkins"
     mode: 0600
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -180,7 +180,7 @@
   become: yes
   become_user: "jenkins"
   with_items: "{{ default_hosts }}"
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -190,7 +190,7 @@
   become: yes
   become_user: "jenkins"
   with_items: "{{ default_hosts }}"
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -199,7 +199,7 @@
   file: path={{ item }} state=directory owner=jenkins group=jenkins recurse=true
   with_items:
     - "{{ data_dir }}/jenkins"
-  when: is_slave
+  when: is_slave | bool
   tags:
     - pipelines_jenkins
     - pipelines_jenkins_slaves
@@ -230,7 +230,7 @@
 
 - name: Install la-pipelines-migration (for migrate-uuid job)
   apt: update_cache=yes name=la-pipelines-migration force=yes
-  when: is_master
+  when: is_master | bool
   tags:
     - pipelines_jenkins
     - la-pipelines-apt

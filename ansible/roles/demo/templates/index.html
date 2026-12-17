@@ -132,9 +132,9 @@
         <p style="padding:20px;">
         &copy; <a href="https://www.ala.org.au">Atlas of Living Australia 2018</a>
 
-        - Machine setup up on {{ansible_date_time.date}}. Running
-           {{ansible_distribution}}
-           {{ansible_distribution_version}}
+        - Machine setup up on {{ansible_facts['date_time']['date']}}. Running
+           {{ansible_facts['distribution']}}
+           {{ansible_facts['distribution_version']}}
       </p>
       </footer>
     </div> <!-- /container -->

@@ -312,7 +312,7 @@
 
 - name: 2nexml add missing automake
   command: "automake --add-missing"
-  when: nexml.stat.exists == False and tonexml and tonexml.rc == 1
+  when: nexml.stat.exists == False and tonexml is truthy and tonexml.rc == 1
   args:
     chdir: "{{toNexmlDir}}"
   tags:
@@ -322,7 +322,7 @@
 
 - name: 2nexml bootstrap
   command: "sh bootstrap.sh"
-  when: nexml.stat.exists == False and tonexml and tonexml.rc == 1
+  when: nexml.stat.exists == False and tonexml is truthy and tonexml.rc == 1
   args:
     chdir: "{{toNexmlDir}}"
   tags:

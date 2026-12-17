@@ -5,7 +5,7 @@
     dest: /etc/apt/trusted.gpg.d/apt-gbif-es-demo.asc
     mode: 0644
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - apt
@@ -23,7 +23,7 @@
     content: "deb [arch=amd64] https://apt.gbif.es/ {{ la_apt_repo }}  main\n"
     dest: "/etc/apt/sources.list.d/apt_gbif_es.list"
   when:
-    - ansible_os_family == "Debian"
+    - ansible_facts['os_family'] == "Debian"
   tags:
     - packages
     - apt

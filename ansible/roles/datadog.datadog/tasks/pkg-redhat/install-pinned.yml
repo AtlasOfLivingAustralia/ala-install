@@ -6,7 +6,7 @@
     state: present
     allow_downgrade: "{{ datadog_agent_allow_downgrade }}"
   register: agent_datadog_agent_install
-  when: not ansible_check_mode and ansible_pkg_mgr == "dnf"
+  when: not ansible_check_mode and ansible_facts['pkg_mgr'] == "dnf"
   notify: restart datadog-agent
 
 - name: Install pinned datadog-agent package (yum)
@@ -17,5 +17,5 @@
     state: present
     allow_downgrade: "{{ datadog_agent_allow_downgrade }}"
   register: agent_datadog_agent_install
-  when: not ansible_check_mode and ansible_pkg_mgr == "yum"
+  when: not ansible_check_mode and ansible_facts['pkg_mgr'] == "yum"
   notify: restart datadog-agent

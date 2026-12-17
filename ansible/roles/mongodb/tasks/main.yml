@@ -2,19 +2,19 @@
   yum: name="mongodb" state=present update_cache=yes
   notify: 
     - restart tomcat
-  when: ansible_os_family == "RedHat"   
+  when: ansible_facts['os_family'] == "RedHat"   
   tags:
     - mongodb
     - packages
 
 - include_tasks: ./install_2_x.yml
-  when: ansible_os_family == "Debian" and mongo_version.find('2.') == 0
+  when: ansible_facts['os_family'] == "Debian" and mongo_version.find('2.') == 0
   tags:
     - mongo
     - pagackes
 
 - include_tasks: ./install_3_x.yml
-  when: ansible_os_family == "Debian" and mongo_version.find('3.') == 0
+  when: ansible_facts['os_family'] == "Debian" and mongo_version.find('3.') == 0
   tags:
     - mongo
     - packages
