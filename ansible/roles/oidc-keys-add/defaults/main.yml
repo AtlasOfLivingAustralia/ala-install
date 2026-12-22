@@ -1,1 +1,29 @@
 ---
+# Attributes each OIDC service registered by this role is allowed to release.
+#
+# The service is registered with a ReturnAllowedAttributeReleasePolicy. Over an empty
+# list it releases nothing, so the JWT access tokens CAS issues for the app carry no
+# email, userid or role. The app logs in fine (its /oidc/profile still has them), but
+# every web service that reads the user from the token fails: biocache-service answers
+# 412 "Unable to perform an offline download without an email address" to a hub
+# download, and alerts cannot find the user ("userId null").
+#
+# This list mirrors CAS's own stock "Atlas of Living Australia" service entry. Releasing
+# a name the attribute repository does not produce is a no-op.
+cas_oidc_released_attributes:
+  - id
+  - userid
+  - givenName
+  - sn
+  - firstname
+  - lastname
+  - email
+  - affiliation
+  - organisation
+  - city
+  - state
+  - country
+  - role
+  - authority
+  - created
+  - lastLogin
